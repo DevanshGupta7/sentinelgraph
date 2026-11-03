@@ -6,6 +6,9 @@ ruff format .
 python -m pytest
 python -m pytest --cov=app --cov-report=term-missing
 
+after every phase:-
+add a business KPI and benchmark requirement to every phase
+
 
 
 sentinelgraph/
