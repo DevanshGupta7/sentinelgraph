@@ -3,7 +3,7 @@ import time
 import uuid
 
 from fastapi import FastAPI, Request, Response, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 logging.basicConfig(
     filename="sentinelgraph-phase1.log",
@@ -21,7 +21,15 @@ app = FastAPI(
 
 
 class SearchRequest(BaseModel):
-    query: str = Field(min_length=1, max_length=500)
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    query: str = Field(min_length=1)
+
+
+class ExpensiveRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    query: str = Field(min_length=1)
 
 
 @app.middleware("http")
@@ -36,6 +44,9 @@ async def request_logger(request: Request, call_next):
         process_time = time.perf_counter() - start_time
 
         response.headers["X-Process-Time"] = str(round(process_time, 6))
+        response.headers["X-Request-ID"] = request_id
+
+        print(response.headers)
 
         logger.info(
             "Request ID: %s | %s %s | Status: %s | Duration: %.6f seconds",
@@ -74,7 +85,7 @@ def search(request: SearchRequest):
 
 
 @app.post("/api/expensive", status_code=status.HTTP_200_OK)
-def exp(request: SearchRequest):
+def exp(request: ExpensiveRequest):
     logger.info("Expensive operation started")
 
     time.sleep(3)
