@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.main import ExpensiveRequest, SearchRequest
+from app.models.requests import ExpensiveRequest, SearchRequest
 
 
 def test_search_request_valid_data():

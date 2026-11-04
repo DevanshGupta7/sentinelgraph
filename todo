@@ -14,21 +14,32 @@ add a business KPI and benchmark requirement to every phase
 sentinelgraph/
 │
 ├── app/
+│   ├── __init__.py
 │   ├── main.py
-│   ├── api/
 │   ├── core/
+│   │   ├── config.py
+│   │   └── logging.py
+│   ├── api/
+│   │   └── routes/
 │   ├── middleware/
 │   ├── services/
+│   ├── models/
 │   └── utils/
 │
 ├── tests/
 │   ├── unit/
 │   ├── integration/
 │   └── security/
+│   ├── middleware/
+│   └── conftest.py
 │
 ├── load_tests/
 │   ├── locustfile.py
 │   └── scenarios/
+│
+├── docker/
+├── scripts/
+│   └── monitor.py
 │
 ├── benchmarks/
 │   ├── README.md
@@ -38,17 +49,18 @@ sentinelgraph/
 │
 ├── docs/
 │   ├── architecture/
+│   ├── api/
 │   ├── development/
 │   └── decisions/
-│
-├── scripts/
-│   └── monitor_resources.py
 │
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
 │
+├── .env.example
 ├── .gitignore
-├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
 ├── pytest.ini
+├── requirements.txt
 └── README.md

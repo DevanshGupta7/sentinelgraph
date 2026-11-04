@@ -1,11 +1,11 @@
 import asyncio
+import json
 import math
 import uuid
 
-import pytest
 from starlette.requests import Request
 
-from app.main import request_logger
+from app.middleware.request_logging import RequestLoggingMiddleware
 
 
 def test_process_time_header_exists(client):
@@ -133,5 +133,24 @@ def test_middleware_reraises_exception():
 
     request = Request(scope)
 
-    with pytest.raises(RuntimeError, match="Test middleware exception"):
-        asyncio.run(request_logger(request, failing_call_next))
+    middleware = RequestLoggingMiddleware(app=lambda scope, receive, send: None)
+
+    response = asyncio.run(middleware.dispatch(request, failing_call_next))
+
+    assert response.status_code == 500
+
+    response_data = json.loads(response.body)
+
+    assert response_data == {"detail": "Internal server error"}
+
+    assert "X-Request-ID" in response.headers
+    assert "X-Process-Time" in response.headers
+
+    request_id = uuid.UUID(response.headers["X-Request-ID"])
+
+    assert request_id.version == 4
+
+    process_time = float(response.headers["X-Process-Time"])
+
+    assert math.isfinite(process_time)
+    assert process_time >= 0

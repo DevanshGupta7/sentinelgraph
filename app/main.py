@@ -1,95 +1,27 @@
-import logging
-import time
-import uuid
+from fastapi import FastAPI
 
-from fastapi import FastAPI, Request, Response, status
-from pydantic import BaseModel, ConfigDict, Field
-
-logging.basicConfig(
-    filename="sentinelgraph-phase1.log",
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s",
-)
-
-logger = logging.getLogger(__name__)
-
-app = FastAPI(
-    title="SentinelGraph",
-    description="An intelligent API security gateway",
-    version="0.1.0",
-)
+from app.api.routes import expensive, health, search
+from app.core.config import settings
+from app.core.logging import setup_logging
+from app.middleware.request_logging import RequestLoggingMiddleware
 
 
-class SearchRequest(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+def create_app() -> FastAPI:
+    setup_logging()
 
-    query: str = Field(min_length=1)
+    app = FastAPI(
+        title=settings.APP_NAME,
+        description=settings.APP_DESCRIPTION,
+        version=settings.APP_VERSION,
+    )
 
+    app.add_middleware(RequestLoggingMiddleware)
 
-class ExpensiveRequest(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    app.include_router(health.router)
+    app.include_router(search.router)
+    app.include_router(expensive.router)
 
-    query: str = Field(min_length=1)
-
-
-@app.middleware("http")
-async def request_logger(request: Request, call_next):
-    start_time = time.perf_counter()
-
-    try:
-        request_id = str(uuid.uuid4())
-
-        response: Response = await call_next(request)
-
-        process_time = time.perf_counter() - start_time
-
-        response.headers["X-Process-Time"] = str(round(process_time, 6))
-        response.headers["X-Request-ID"] = request_id
-
-        print(response.headers)
-
-        logger.info(
-            "Request ID: %s | %s %s | Status: %s | Duration: %.6f seconds",
-            request_id,
-            request.method,
-            request.url.path,
-            response.status_code,
-            process_time,
-        )
-
-        return response
-
-    except Exception:
-        process_time = time.perf_counter() - start_time
-
-        logger.exception(
-            "%s %s | Status: 500 | Duration: %.6f seconds",
-            request.method,
-            request.url.path,
-            process_time,
-        )
-
-        raise
+    return app
 
 
-@app.get("/health", status_code=status.HTTP_200_OK)
-def health():
-    return {"status": "healthy", "service": "SentinelGraph"}
-
-
-@app.post("/api/search", status_code=status.HTTP_200_OK)
-def search(request: SearchRequest):
-    logger.info("Search request received")
-
-    return {"query": request.query, "status": "success"}
-
-
-@app.post("/api/expensive", status_code=status.HTTP_200_OK)
-def exp(request: ExpensiveRequest):
-    logger.info("Expensive operation started")
-
-    time.sleep(3)
-
-    logger.info("Expensive operation completed")
-
-    return {"query": request.query, "status": "completed"}
+app = create_app()

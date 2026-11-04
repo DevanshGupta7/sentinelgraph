@@ -1,10 +1,10 @@
 import pytest
 
-import app.main as main_module
+import app.api.routes.expensive as expensive_module
 
 
 def test_expensive_endpoint_returns_200(client, monkeypatch):
-    monkeypatch.setattr(main_module.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(expensive_module.time, "sleep", lambda seconds: None)
 
     response = client.post("/api/expensive", json={"query": "Test expensive operation"})
 
@@ -12,7 +12,7 @@ def test_expensive_endpoint_returns_200(client, monkeypatch):
 
 
 def test_expensive_endpoint_returns_json(client, monkeypatch):
-    monkeypatch.setattr(main_module.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(expensive_module.time, "sleep", lambda seconds: None)
 
     response = client.post("/api/expensive", json={"query": "Test expensive operation"})
 
@@ -20,7 +20,7 @@ def test_expensive_endpoint_returns_json(client, monkeypatch):
 
 
 def test_expensive_endpoint_returns_correct_response(client, monkeypatch):
-    monkeypatch.setattr(main_module.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(expensive_module.time, "sleep", lambda seconds: None)
 
     response = client.post("/api/expensive", json={"query": "Test expensive operation"})
 
@@ -43,7 +43,7 @@ def test_expensive_endpoint_returns_correct_response(client, monkeypatch):
     ],
 )
 def test_expensive_endpoint_rejects_invalid_payloads(client, monkeypatch, payload):
-    monkeypatch.setattr(main_module.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(expensive_module.time, "sleep", lambda seconds: None)
 
     response = client.post("/api/expensive", json=payload)
 
@@ -78,7 +78,7 @@ def test_expensive_endpoint_calls_sleep(client, monkeypatch):
     def mock_sleep(seconds):
         called.append(seconds)
 
-    monkeypatch.setattr(main_module.time, "sleep", mock_sleep)
+    monkeypatch.setattr(expensive_module.time, "sleep", mock_sleep)
 
     client.post("/api/expensive", json={"query": "Test expensive operation"})
 
