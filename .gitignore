@@ -129,12 +129,23 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
 .venv
 env/
 venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Allow example environment file
+!.env.example
+
+# Generated benchmark data
+system_metrics.csv
+
+# Python test artifacts
+.pytest_cache/
+htmlcov/
 
 # Spyder project settings
 .spyderproject

@@ -21,16 +21,27 @@ sentinelgraph/
 │   │   └── logging.py
 │   ├── api/
 │   │   └── routes/
+|   |       └── expensive.py
+|   |       └── health.py
+|   |       └── search.py
 │   ├── middleware/
+│   │   └── request_logging.py
 │   ├── services/
 │   ├── models/
+│   │   └── requests.py
 │   └── utils/
 │
 ├── tests/
 │   ├── unit/
+│   │   └── test_logging.py
+│   │   └── test_models.py
 │   ├── integration/
+│   │   └── test_expensive.py
+│   │   └── test_health.py
+│   │   └── test_search.py
 │   └── security/
 │   ├── middleware/
+│   │   └── test_middleware.py
 │   └── conftest.py
 │
 ├── load_tests/
@@ -55,12 +66,16 @@ sentinelgraph/
 │
 ├── .github/
 │   └── workflows/
-│       └── ci.yml
 │
 ├── .env.example
 ├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
+├── .gitattributes
 ├── pytest.ini
 ├── requirements.txt
 └── README.md
+
+
+
+
+├── Dockerfile
+├── docker-compose.yml
