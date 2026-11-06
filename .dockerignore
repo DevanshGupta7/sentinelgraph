@@ -1,0 +1,43 @@
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Git
+.git/
+.gitignore
+
+# Environment secrets
+.env
+.env.*
+
+# Coverage and test artifacts
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+
+# Logs
+*.log
+
+# Resource monitoring
+system_metrics.csv
+
+# Development tools
+.ruff_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Documentation and tests are not required in the runtime image
+tests/
+docs/
+benchmarks/
+load_tests/
+scripts/
