@@ -73,9 +73,5 @@ sentinelgraph/
 ├── pytest.ini
 ├── requirements.txt
 └── README.md
-
-
-
-
 ├── Dockerfile
 ├── docker-compose.yml
