@@ -11,6 +11,65 @@ add a business KPI and benchmark requirement to every phase
 
 
 
+
+                  CLIENT APPLICATIONS
+                          |
+                          v
+               LOAD BALANCER
+                          |
+             +------------+------------+
+             |                         |
+             v                         v
+       GATEWAY REPLICA 1         GATEWAY REPLICA N
+             |                         |
+             +------------+------------+
+                          |
+                          v
+                 AUTHENTICATION
+                          |
+                          v
+                TENANT IDENTIFICATION
+                          |
+                          v
+               REDIS RATE LIMITING
+                          |
+                          v
+                 TOKEN QUOTA CHECK
+                          |
+                          v
+                SEMANTIC CACHE
+                    /       \
+                 HIT         MISS
+                  |            |
+                  |            v
+                  |       AI / LLM PROVIDER
+                  |            |
+                  +------------+
+                          |
+                          v
+                  RESPONSE DELIVERY
+                          |
+                          v
+                  KAFKA EVENT BUS
+                          |
+             +------------+------------+
+             |            |            |
+             v            v            v
+           LOGS        ML ENGINE    ANALYTICS
+                          |
+                          v
+                     NEO4J GRAPH
+                          |
+                          v
+                       GRAPHRAG
+                          |
+                          v
+                SECURITY INVESTIGATION
+
+
+
+                
+
 sentinelgraph/
 │
 ├── app/
