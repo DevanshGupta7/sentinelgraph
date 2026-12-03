@@ -77,7 +77,7 @@ Power-plan and operating-mode settings must be recorded for controlled benchmark
 
 ## 5. Software Environment
 
-The following versions were verified on 2026-12-03.
+The following versions were verified in the Windows host development environment on 2026-12-03. Installed package metadata does not establish runtime compatibility. Native Locust execution subsequently failed during gevent initialization due to a Windows Application Control restriction. Container runtime versions must be recorded separately.
 
 | Software | Version |
 |---|---|
@@ -131,33 +131,21 @@ Host-based and container-based execution are separate benchmark configurations u
 
 ## 7. Load-Generation Environment
 
-| Parameter | Current configuration |
+| Parameter | Configuration |
 |---|---|
-| Load-generation framework | Locust |
-| Workload definition | `load_tests/locustfile.py` |
-| User class | `HttpUser` |
+| Load generator | Locust |
+| Entry point | `load_tests/locustfile.py` |
+| Workload definitions | [workloads.md](workloads.md) |
+| Proposed scenario classes | HealthUser, SearchUser, ExpensiveUser, MixedUser |
 | User wait-time distribution | `between(0.1, 0.5)` |
-| Minimum wait time | 100 ms |
-| Maximum wait time | 500 ms |
 | Expected mean wait time | 300 ms |
-| Active task | `expensive_request` |
-| HTTP method | POST |
-| Active endpoint | `/api/expensive` |
-| Request payload | `{"query": "test"}` |
-| Active workload distribution | 100% expensive endpoint requests |
-| Health-check workload | Disabled in current script |
-| Search workload | Not present in current script |
-| Explicit request timeout | Not configured in current script |
-| Target virtual users | Scenario-specific |
-| User spawn rate | Scenario-specific |
-| Run duration | Scenario-specific |
-| Warm-up and measurement window | Recorded per run |
+| Configured request timeout | 10 seconds (verify against current source) |
+| Target virtual users and spawn rate | Scenario-specific |
+| Run duration and measurement window | Recorded per run |
 
-The current workload configuration was verified by inspecting the supplied Locust implementation.
+The modular workload configuration is based on the Task 2 implementation plan; verify the actual source and smoke-test results before treating it as validated. Historical k6 workloads must not be assumed to match current Locust workloads.
 
-Historical search endpoint measurements must not be assumed to have used the current workload definition.
-
-The intended initial controlled benchmark topology uses local application execution and load generation on the same machine. This introduces shared-resource contention.
+Hybrid smoke testing and fully containerized controlled benchmarking are distinct execution topologies. Both share physical host resources.
 
 ## 8. Resource Monitoring
 
@@ -207,18 +195,26 @@ Monitoring improvements will be introduced before new controlled benchmark runs 
 
 | Parameter | Value |
 |---|---|
-| Docker version | 29.10.1 |
-| Docker build | c48360f |
+| Docker client version | 29.10.1 |
+| Docker client build | c48360f |
 | Docker Compose version | v5.8.1 |
-| Docker engine availability | Not verified by version commands |
+| Docker engine version and availability | Pending runtime verification |
 | Docker backend | Not recorded |
-| Available container CPU resources | Not recorded |
-| Available container memory | Not recorded |
-| Application image identifier | Recorded per run |
-| Container resource limits | Recorded per run |
-| Container count | Recorded per run |
+| Docker VM CPU and memory allocation | Not recorded |
+| Locust image | `locustio/locust:2.47.0` (planned configuration) |
+| Locust image digest and Python version | Pending verification |
+| Benchmark Compose file | `compose.benchmark.yml` (verify current file) |
+| Application image and resource limits | Record per run |
 
-Docker client and Compose versions have been verified. Runtime availability, backend configuration, and resource allocation must be separately verified before container-based benchmarks.
+### Task 2 — Hybrid smoke-test topology
+
+The intended configuration runs the API on Windows and Locust in a Linux container, targeting `http://host.docker.internal:8000`. The workload source mount is intended to be read-only and the artifact output mount read-write. Native Windows Locust execution encountered an Application Control restriction while importing a gevent native extension. Linux execution avoids loading that Windows extension without disabling Windows security protections.
+
+### Task 3 — Fully containerized topology (planned)
+
+The API and Locust will run in separate Linux containers on a dedicated Compose network. The final service name, image digests, dependency versions, resource limits, health checks and monitoring configuration must be verified during Task 3 before formal benchmarks begin.
+
+Hybrid smoke tests are not the formal baseline. Container-to-host networking, container networking and native loopback are distinct measurement environments. Containerization does not eliminate shared physical host resource contention.
 
 ## 10. Environmental Controls
 
@@ -244,7 +240,7 @@ The initial benchmark environment has the following limitations:
 - Operating system scheduling and background activity.
 - Variable CPU frequency, thermal behavior, and power limits.
 - System-wide rather than application-specific resource monitoring.
-- Local loopback traffic rather than production network conditions.
+- Local host or container-network traffic rather than production network conditions.
 - Simulated application workloads rather than actual LLM inference.
 - Local worker scaling rather than distributed replica scaling.
 - Incomplete environment metadata for historical experiments.
@@ -299,7 +295,11 @@ git rev-parse HEAD
 git status --porcelain
 ```
 
-## 13. Environment Change Policy
+## 13. Historical Environments
+
+[SG-LOCAL-WIN-000](environments/SG-LOCAL-WIN-000/environment.md) records incomplete historical environment metadata. Its association with specific k6 artifacts must be verified independently. The Windows dependency snapshot for SG-LOCAL-WIN-001 is [available here](environments/SG-LOCAL-WIN-001/pip-freeze-2026-12-03.txt).
+
+## 14. Environment Change Policy
 
 Create a new environment identifier or record an environment revision when significant hardware, operating system, software dependency, deployment, power configuration, or resource allocation changes occur.
 
@@ -308,39 +308,3 @@ Performance comparisons across different environments must explicitly document r
 ---
 
 **Inventory verification status:** Hardware specifications and installed software versions verified on 2026-12-03. Benchmark-specific power, thermal, workload, container-runtime, and execution conditions remain subject to individual run verification.
-
-## Containerized Load-Generation Environment
-
-SentinelGraph uses the official Locust Docker image for local load generation.
-
-| Parameter | Configuration |
-|---|---|
-| Load generator | Locust |
-| Locust image | `locustio/locust:2.47.0` |
-| Container operating system | Linux |
-| Container runtime | Docker Desktop |
-| Benchmark configuration | `compose.benchmark.yml` |
-| Application execution | Native Windows for initial smoke tests |
-| Load generator execution | Linux container |
-| Application target | `http://host.docker.internal:8000` |
-| Load-test source mount | Read-only |
-| Artifact output mount | Read-write |
-| Docker backend | Record after verification |
-| Docker CPU allocation | Record after verification |
-| Docker memory allocation | Record after verification |
-
-### Engineering Rationale
-
-Native Windows Locust execution encountered an Application Control restriction while importing the gevent native extension.
-
-Containerized execution provides a Linux-native runtime without requiring modification or disabling of Windows security protections.
-
-### Experimental Limitations
-
-The hybrid Windows application and Linux load-generator topology introduces virtualization and container-to-host networking overhead.
-
-The application and load generator continue to share the physical host's resources.
-
-Measurements collected using this topology must not be treated as equivalent to native loopback benchmarks or independently provisioned production infrastructure.
-
-The execution topology, image identifier, software versions, and resource allocation must be recorded for each controlled benchmark configuration.

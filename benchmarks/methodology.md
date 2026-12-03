@@ -30,7 +30,8 @@ Local baseline measurements must not be represented as production capacity measu
 | Locust | HTTP workload generation and request statistics |
 | Uvicorn | ASGI application serving |
 | FastAPI | Application request processing |
-| psutil | System and process resource monitoring |
+| psutil | Host resource monitoring; process monitoring where implemented |
+| Docker and Docker Compose | Container runtime and benchmark topology orchestration (planned for controlled runs) |
 | Python | Benchmark automation and result processing |
 | CSV and JSON | Structured measurement storage |
 | Git | Application and benchmark revision tracking |
@@ -112,10 +113,14 @@ The following configuration is the proposed default for new controlled Phase 0 b
 | Application reload | Disabled |
 | Power source | AC power |
 | Load generator | Locust |
-| Initial topology | Local loopback |
+| Initial topology | Separate Linux API and Locust containers on a local Compose network (planned; verify in Task 3) |
 | Result aggregation | Median and range across independent runs |
 
 Deviations from these defaults must be documented with an engineering justification.
+
+Hybrid Windows API / Linux Locust smoke tests validate workload compatibility only. Formal baseline runs will use the verified fully containerized topology. Record image digests, runtime versions, Docker VM resources, container limits and network topology. Do not compare results across different topologies as controlled improvements.
+
+Start the measurement window only after target users are reached and warm-up completes. Define how statistics are reset or filtered, how in-flight requests at boundaries are counted, and how shutdown/drain observations are separated. Full-run cumulative statistics must not be mislabeled as steady-state results. Use actual elapsed measurement time for throughput. Record failed or interrupted runs and any exclusion rationale; do not silently discard them.
 
 ### Execution Procedure
 
@@ -198,7 +203,7 @@ Record where available:
 - Application process memory utilization.
 - Peak resource consumption.
 
-Document CPU percentage conventions and memory measurement methods.
+Document CPU percentage conventions, container CPU limits, sampling scope, memory measurement methods and units. Distinguish host-wide usage from container-specific usage; process-level measurements are not yet implemented in the existing monitor.
 
 ### 9.5 Scaling
 
@@ -255,7 +260,7 @@ Historical results may lack complete environment metadata, controlled workloads,
 
 Missing information must be explicitly identified as unknown or not recorded.
 
-Historical measurements must not be retroactively described as controlled experiments.
+Historical measurements must not be retroactively described as controlled experiments. Existing k6 raw and summary records have differing request counts and must remain separate unless their provenance is reconciled. Original historical Locust exports are unavailable; reconstructed values are excluded from the official baseline. Smoke-test outputs are not controlled benchmark results.
 
 ## 13. Validity and Limitations
 
@@ -264,12 +269,12 @@ Initial benchmarks are performed in a local development environment.
 Potential limitations include:
 
 - Shared application and load-generator resources.
-- Windows process scheduling.
+- Host operating system and Docker VM/container scheduling.
 - Laptop CPU frequency and thermal variation.
 - Background application activity.
-- Differences between host and container execution.
+- Differences between native, hybrid and fully containerized execution.
 - Simulated application workloads.
-- Load-generator throughput limitations.
+- Load-generator throughput limitations and closed-loop workload pacing; fixed virtual users do not imply fixed offered RPS.
 - Limited experiment duration.
 - Absence of production network conditions.
 
