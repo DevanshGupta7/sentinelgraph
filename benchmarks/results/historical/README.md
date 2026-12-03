@@ -1,103 +1,86 @@
-# SentinelGraph — Historical Benchmark Records
+# SentinelGraph — Historical Benchmark Archive
 
 ## Overview
 
-This directory catalogs exploratory performance measurements collected before adoption of SentinelGraph's standardized benchmark methodology.
+This directory preserves exploratory benchmark measurements collected before the adoption of SentinelGraph's standardized benchmarking methodology.
 
-Historical measurements are retained to preserve engineering observations and provide context for subsequent controlled experiments.
+These records provide historical engineering context but are not the official controlled performance baseline.
 
-## Historical Environment
+## Available Evidence
 
-The November 1, 2026 experiments were associated with an older Windows laptop using an Intel Core i5-8300H processor.
+| Record | Source | Tool |
+|---|---|---|
+| HIST-K6-001 | `k6/search-4workers-100users.json` | k6 |
+| HIST-K6-002 | `k6/search-summary.json` | k6 |
+| Supporting summary | `k6/search-summary.txt` | k6 |
 
-Environment reference:
+The original filenames are preserved for traceability.
 
-[SG-LOCAL-WIN-000](../../environments/SG-LOCAL-WIN-000/environment.md)
+## Raw Benchmark Record
 
-This environment differs from the current reference benchmark machine.
+Inspection of the raw JSON measurements established the following:
 
-## Benchmark Catalog
-
-The [benchmark index](index.csv) contains reconstructed records of historical experiments.
-
-Each record identifies the available workload configuration, worker count, virtual user count, throughput, mean latency, evidence classification, and measurement source.
-
-The catalog is derived from historical project discussions and must not be treated as an original Locust export.
-
-## Evidence Classification
-
-| Level | Description |
+| Metric | Value |
 |---|---|
-| E0 | Unverified historical record |
-| E1 | Historical exploratory measurement with inspected supporting evidence |
-| E2 | Controlled and reproducible benchmark |
-| E3 | Controlled production-representative benchmark |
+| Execution date | 2026-11-02 |
+| HTTP method | POST |
+| Endpoint | `/api/expensive` |
+| Maximum configured virtual users | 100 |
+| Worker count | 4, inferred from filename |
+| Total requests | 6033 |
+| HTTP 200 responses | 6032 |
+| Failed requests | 1 |
+| Mean latency | 3175.67 ms |
+| Maximum latency | 59999.99 ms |
+| Evidence classification | E1 — Historical exploratory evidence |
 
-Evidence classifications describe the completeness and reliability of supporting experimental records, not whether a benchmark produced favorable performance results.
+Despite the original filename containing the word `search`, the raw HTTP request tags identify the expensive-operation endpoint.
 
-## Naming Convention
+## Summary Benchmark Record
 
-Benchmark identifiers follow:
+| Metric | Value |
+|---|---|
+| Total requests | 6186 |
+| Failed requests | 1 |
+| Throughput | 30.50544 requests/second |
+| Mean latency | 3095.93 ms |
+| Median latency | 3007.56 ms |
+| P95 latency | 3038.98 ms |
+| P99 latency | 3073.11 ms |
+| Maximum latency | 59998.60 ms |
+| Recorded execution duration | 202.78348 seconds |
+| Evidence classification | E1 — Historical exploratory evidence |
 
-```
-SG-<date>-<workload>-<workers>-<users>-<run>
-```
+## Evidence Discrepancies
 
-Example:
+The raw JSON and summary JSON contain different request counts and latency measurements.
 
-```
-SG-20261101-EXP-W01-U020-R01
-```
+Their association with the same benchmark execution has not been established. They must therefore remain separate evidence records until their provenance can be verified.
 
-Historical identifiers are assigned for cataloging and do not establish that the original runs followed the current standardized experimental protocol.
+## Historical Locust Experiments
 
-## Historical Expensive-Endpoint Experiments
+Original Locust exports from earlier exploratory experiments are unavailable.
 
-The recovered records contain nine configurations involving:
+Consequently, reconstructed Locust measurements are excluded from the official benchmark dataset.
 
-- One, two, and four Uvicorn workers.
-- Twenty, fifty, and one hundred Locust virtual users.
-- A simulated expensive-operation workload.
-- Local execution of both the application and load generator.
+Missing historical measurements must not be fabricated or substituted with estimates.
 
-The original workload definition and raw results require further inspection.
+## Limitations
 
-## Historical Search Experiments
+- Historical application revision is not established.
+- Exact dependency versions are unknown.
+- Benchmark hardware and power conditions are not fully verified for these artifacts.
+- Repeated controlled measurements are unavailable.
+- Resource-utilization measurements are unavailable.
+- Workload configuration is incomplete.
+- The simulated expensive-operation workload does not represent real LLM inference.
 
-Additional search workload results exist or have been identified in the repository.
+## Baseline Policy
 
-These records will be inspected and registered separately from expensive-operation benchmarks.
+SentinelGraph will establish its first formal controlled performance baseline using Locust and the verified reference environment SG-LOCAL-WIN-001.
 
-## Missing Metadata
+Historical k6 measurements will remain archived separately and will not be used to calculate application performance improvement claims.
 
-Where unavailable, historical records must explicitly leave the following information unknown:
+## Catalog
 
-- Application revision.
-- Dependency versions.
-- Request count.
-- Failure count and error rate.
-- P95 and P99 latency.
-- Test duration.
-- User spawn rate.
-- Warm-up duration.
-- Steady-state observation window.
-- Resource utilization.
-- Original workload implementation.
-- Power and thermal conditions.
-
-Unknown values must not be replaced with zero or inferred from the current environment.
-
-## Preservation Policy
-
-- Retain original measurements without modification.
-- Keep reconstructed records separate from raw benchmark exports.
-- Preserve unfavorable and unexpected observations.
-- Document discrepancies between historical notes and original artifacts.
-- Do not claim that exploratory measurements satisfy the current controlled benchmark methodology.
-- Do not attribute performance differences across different hardware environments exclusively to application changes.
-
-## Current Status
-
-The historical benchmark catalog has been initialized from recovered project discussions.
-
-Original benchmark artifacts and additional search measurements require inspection and reconciliation before the historical evidence inventory is considered complete.
+See [index.csv](index.csv) for the historical evidence inventory.

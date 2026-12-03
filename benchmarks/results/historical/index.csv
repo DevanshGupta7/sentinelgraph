@@ -1,10 +1,3 @@
-benchmark_id,date,workload,environment_id,workers,users,rps,mean_latency_ms,failures,evidence_level,source
-SG-20261101-EXP-W01-U020-R01,2026-11-01,expensive,SG-LOCAL-WIN-000,1,20,6.1,3004.60,0,E0,conversation_record
-SG-20261101-EXP-W01-U050-R01,2026-11-01,expensive,SG-LOCAL-WIN-000,1,50,13.3,3426.60,,E0,conversation_record
-SG-20261101-EXP-W01-U100-R01,2026-11-01,expensive,SG-LOCAL-WIN-000,1,100,13.0,6992.70,,E0,conversation_record
-SG-20261101-EXP-W02-U020-R01,2026-11-01,expensive,SG-LOCAL-WIN-000,2,20,5.9,3004.15,,E0,conversation_record
-SG-20261101-EXP-W02-U050-R01,2026-11-01,expensive,SG-LOCAL-WIN-000,2,50,15.1,3005.08,,E0,conversation_record
-SG-20261101-EXP-W02-U100-R01,2026-11-01,expensive,SG-LOCAL-WIN-000,2,100,26.6,3428.04,,E0,conversation_record
-SG-20261101-EXP-W04-U020-R01,2026-11-01,expensive,SG-LOCAL-WIN-000,4,20,3.6,3004.43,,E0,conversation_record
-SG-20261101-EXP-W04-U050-R01,2026-11-01,expensive,SG-LOCAL-WIN-000,4,50,15.4,3005.32,,E0,conversation_record
-SG-20261101-EXP-W04-U100-R01,2026-11-01,expensive,SG-LOCAL-WIN-000,4,100,30.0,3005.32,,E0,conversation_record
+record_id,date,tool,workload,workers,max_users,requests,failures,mean_latency_ms,evidence_level,source
+HIST-K6-001,2026-11-02,k6,expensive,4,100,6033,1,3175.67363,E1,k6/search-4workers-100users.json
+HIST-K6-002,,k6,unknown,,100,6186,1,3095.93290,E1,k6/search-summary.json

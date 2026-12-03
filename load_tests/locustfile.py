@@ -1,13 +1,11 @@
-from locust import HttpUser, between, task
+from load_tests.scenarios.expensive import ExpensiveUser
+from load_tests.scenarios.health import HealthUser
+from load_tests.scenarios.mixed import MixedUser
+from load_tests.scenarios.search import SearchUser
 
-
-class SentinelUser(HttpUser):
-    wait_time = between(0.1, 0.5)
-
-    # @task
-    # def health_check(self):
-    #     self.client.get("/health")
-
-    @task
-    def expensive_request(self):
-        self.client.post("/api/expensive", json={"query": "test"})
+__all__ = [
+    "ExpensiveUser",
+    "HealthUser",
+    "MixedUser",
+    "SearchUser",
+]
