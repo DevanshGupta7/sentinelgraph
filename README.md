@@ -3,6 +3,7 @@
 
 **Securing AI infrastructure through intelligent API protection, traffic intelligence, and graph-based security reasoning.**
 
+[![SentinelGraph CI](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml/badge.svg?branch=starting&event=push)](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688.svg)](https://fastapi.tiangolo.com/)
 [![Redis](https://img.shields.io/badge/Redis-Planned-red.svg)](https://redis.io/)
