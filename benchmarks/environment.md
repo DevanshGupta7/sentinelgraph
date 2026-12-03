@@ -54,15 +54,18 @@ The following software versions were observed during the previous repository aud
 | FastAPI | 0.162.0 |
 | Uvicorn | 0.54.0 |
 | Pydantic | 2.14.2 |
+| Pydantic Settings | 2.16.2 |
+| Starlette | 1.10.0 |
 | Locust | 2.47.0 |
 | psutil | 7.2.2 |
 | pytest | 9.2.0 |
 | pytest-cov | 7.1.0 |
 | Coverage.py | 7.17.1 |
 | Ruff | 0.17.3 |
-| pip | Pending |
-| Docker | Pending |
-| Docker Compose | Pending |
+| pip | 26.3 |
+| Docker | 29.10.1 |
+| Docker Compose | v5.8.1 |
+| NVIDIA driver | 621.47 |
 
 Production and development dependency declarations are maintained in `requirements.txt` and `requirements-dev.txt`.
 
