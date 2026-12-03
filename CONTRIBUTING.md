@@ -1,15 +1,56 @@
 # Contributing to SentinelGraph
 
+Thank you for contributing to SentinelGraph — a distributed AI gateway and security intelligence project. These guidelines establish a consistent development workflow, maintainable code, reproducible validation, and evidence-backed engineering decisions.
+
+## Table of Contents
+
+- [Development Workflow](#development-workflow)
+- [Branching Strategy](#branching-strategy)
+- [Commit Message Conventions](#commit-message-conventions)
+- [Python Code Quality Standards](#python-code-quality-standards)
+- [Testing and Validation](#testing-and-validation)
+- [Continuous Integration](#continuous-integration)
+- [Pull Request Guidelines](#pull-request-guidelines)
+- [Security Requirements](#security-requirements)
+- [Performance and Benchmarking](#performance-and-benchmarking)
+- [Documentation Standards](#documentation-standards)
+- [References](#references)
+
 ## Development Workflow
 
-SentinelGraph follows a lightweight, feature-oriented Git branching strategy designed to maintain a stable main branch while supporting incremental development and continuous integration.
+SentinelGraph follows a lightweight, feature-oriented Git branching strategy designed to maintain a stable `main` branch while supporting incremental development and continuous integration.
+
+### Local Development Setup
+
+Follow the [development setup guide](docs/development/setup.md) to configure Python, create an isolated virtual environment, and install the required dependencies.
+
+Install development dependencies from the repository root with the virtual environment activated:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pip check
+```
+
+The development requirements include the production requirements. Do not rely on undeclared packages installed in a local environment.
+
+### Code Quality Requirements
+
+All contributions should:
+
+- Follow the existing project architecture and established conventions.
+- Maintain clear, modular, and maintainable code.
+- Include appropriate automated tests.
+- Pass linting, formatting, and testing checks.
+- Avoid introducing security vulnerabilities or exposing secrets.
+- Document significant architectural and API changes.
+- Support performance claims with reproducible benchmark evidence.
 
 ## Branching Strategy
 
 | Branch | Purpose |
 |---|---|
 | `main` | Stable and validated codebase |
-| `starting` | Initial project foundation development |
+| `starting` | Temporary Phase 0 integration branch |
 | `feature/*` | New functionality |
 | `fix/*` | Bug fixes |
 | `docs/*` | Documentation changes |
@@ -17,20 +58,13 @@ SentinelGraph follows a lightweight, feature-oriented Git branching strategy des
 | `perf/*` | Performance improvements |
 | `test/*` | Testing and benchmarking |
 
-## Branch Lifecycle
+### Foundation Development
 
-1. Synchronize the local main branch with the remote repository.
-2. Create a dedicated branch for the intended change.
-3. Implement the functionality.
-4. Add or update relevant tests.
-5. Run local code-quality and test checks.
-6. Commit changes using the project commit conventions.
-7. Push the branch to GitHub.
-8. Open a pull request.
-9. Ensure all required CI checks pass.
-10. Merge the pull request and delete the temporary branch.
+The `starting` branch is used during Phase 0. Once the foundation is completed and validated, it should be merged into `main` through a pull request. Subsequent development should follow the feature-oriented workflow.
 
-## Creating a Feature Branch
+### Creating a Feature Branch
+
+After Phase 0 is integrated into `main`, create new development branches as follows:
 
 ```bash
 git switch main
@@ -38,38 +72,29 @@ git pull --ff-only origin main
 git switch -c feature/feature-name
 ```
 
-## Branch Protection
+Use descriptive, lowercase branch names, such as `feature/redis-rate-limiter` or `fix/quota-race-condition`.
 
-The main branch is intended to be protected through GitHub repository rules.
+### Branch Lifecycle
 
-Changes should be integrated through pull requests after successful automated validation.
+1. Synchronize the intended base branch with the remote repository.
+2. Create a dedicated branch for the intended change.
+3. Implement the functionality.
+4. Add or update relevant tests and documentation.
+5. Run local code-quality and testing checks.
+6. Review staged changes and commit using Conventional Commits.
+7. Push the branch to GitHub.
+8. Open a pull request against the intended integration branch.
+9. Ensure all required CI checks pass.
+10. Merge the pull request and delete the temporary branch when appropriate.
 
-Force pushes and unauthorized modifications to the main branch are prohibited.
+### Branch Protection
 
-## Code Quality Requirements
+The `main` branch is intended to be protected through GitHub repository rules. Changes should be integrated through pull requests after successful automated validation.
 
-All contributions should satisfy the following requirements:
-
-- Follow the existing project architecture.
-- Maintain clear and modular code.
-- Include appropriate tests.
-- Pass automated linting and formatting checks.
-- Avoid introducing security vulnerabilities.
-- Never commit credentials, API keys, or other secrets.
-- Document significant architectural changes.
-- Support performance claims with reproducible benchmark evidence.
-
-## Foundation Development
-
-The `starting` branch is a temporary integration branch used during Phase 0.
-
-Once the project foundation is completed and validated, it will be merged into `main`. Subsequent development will follow the feature-oriented branching workflow.
-
-## Continuous Integration
-
-GitHub Actions will automatically validate code changes through linting, formatting verification, automated tests, and coverage reporting.
-
-Pull requests should only be merged after all required checks pass.
+- Avoid direct commits to `main`.
+- Do not force-push to `main` or rewrite shared history without explicit coordination.
+- Require successful CI checks before merging once branch protection is configured.
+- Do not bypass failed checks merely to complete a merge.
 
 ## Commit Message Conventions
 
@@ -84,6 +109,8 @@ SentinelGraph follows the Conventional Commits 1.0.0 specification to maintain a
 
 [optional footer]
 ```
+
+Omit the parentheses when no scope is needed.
 
 ### Supported Commit Types
 
@@ -103,34 +130,18 @@ SentinelGraph follows the Conventional Commits 1.0.0 specification to maintain a
 
 ### Commit Scopes
 
-Scopes should identify the affected subsystem where applicable.
+Scopes identify the affected subsystem where applicable. Common scopes include:
 
-Common scopes include:
+| Area | Suggested scopes |
+|---|---|
+| Gateway and API | `gateway`, `api`, `auth`, `middleware` |
+| Distributed infrastructure | `redis`, `ratelimit`, `tenancy`, `quota`, `kafka` |
+| AI and intelligence | `cache`, `ml`, `graph`, `graphrag` |
+| Security and operations | `security`, `logging`, `metrics`, `observability` |
+| Engineering tooling | `benchmark`, `config`, `docker`, `deps`, `ruff` |
+| Documentation | `architecture`, `contributing` |
 
-- `gateway`
-- `api`
-- `auth`
-- `middleware`
-- `redis`
-- `ratelimit`
-- `tenancy`
-- `quota`
-- `kafka`
-- `cache`
-- `ml`
-- `graph`
-- `graphrag`
-- `security`
-- `logging`
-- `metrics`
-- `observability`
-- `benchmark`
-- `config`
-- `docker`
-- `deps`
-- `architecture`
-
-Additional scopes may be introduced as the architecture evolves.
+Additional scopes may be introduced as the architecture evolves. These scopes describe intended project areas and do not imply that every subsystem has been implemented.
 
 ### Commit Examples
 
@@ -162,9 +173,7 @@ chore: update gitignore rules
 
 ### Breaking Changes
 
-Breaking changes must be explicitly identified using an exclamation mark in the commit header or a `BREAKING CHANGE:` footer.
-
-Example:
+Breaking changes must be identified using an exclamation mark in the commit header or a `BREAKING CHANGE:` footer.
 
 ```text
 feat(auth)!: change API authentication header
@@ -172,27 +181,213 @@ feat(auth)!: change API authentication header
 BREAKING CHANGE: Clients must migrate to bearer authentication.
 ```
 
-### Performance-Related Commits
-
-Performance improvements should be supported by reproducible benchmark evidence.
-
-Where applicable, document:
-
-- Baseline configuration.
-- Updated configuration.
-- Workload characteristics.
-- Measured throughput and latency.
-- Resource utilization.
-- Relevant benchmark artifact locations.
-
-Performance improvement claims must not be introduced without supporting evidence.
+Document the compatibility impact and migration requirements for affected clients.
 
 ### Historical Commits
 
-Commits created before the adoption of this convention will remain unchanged to preserve repository history.
+Commits created before adoption of this convention remain unchanged to preserve repository history. All new commits should follow this convention.
 
-All new commits should follow this convention.
+## Python Code Quality Standards
 
-### Reference
+SentinelGraph uses Ruff for static code analysis, import organization, and consistent Python formatting. Ruff settings are centralized in `pyproject.toml`; pytest configuration remains in `pytest.ini`.
 
-[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
+### Linting
+
+Detect code-quality violations:
+
+```bash
+python -m ruff check .
+```
+
+Preview available automatic fixes:
+
+```bash
+python -m ruff check . --diff
+```
+
+Apply available safe fixes:
+
+```bash
+python -m ruff check . --fix
+```
+
+Review all automatic fixes before committing. Do not apply potentially behavior-changing fixes indiscriminately.
+
+### Formatting
+
+Check formatting without modifying files:
+
+```bash
+python -m ruff format --check .
+```
+
+Apply the project formatting standards:
+
+```bash
+python -m ruff format .
+```
+
+### Formatting Standards
+
+- Four-space indentation.
+- Preferred line width of 88 characters, not a strict maximum.
+- Double-quoted strings where applicable.
+- LF line endings for Python files.
+- Consistent import organization.
+- Stable Ruff formatting and linting rules.
+
+### Rule Suppression
+
+Lint rules should not be disabled merely to make checks pass. When a suppression is necessary, prefer the narrowest applicable suppression and document the technical justification. Project-wide exclusions require a clear engineering reason.
+
+## Testing and Validation
+
+SentinelGraph uses pytest for automated unit, integration, and middleware testing. New functionality should include relevant positive, negative, and boundary-case tests.
+
+### Pre-Commit Validation
+
+Before committing Python code, run the following commands from the repository root:
+
+```bash
+python -m pip check
+python -m ruff check .
+python -m ruff format --check .
+python -m pytest -q
+git diff --check
+```
+
+Resolve failures before committing. Stage only intended files, then review the exact staged changes:
+
+```bash
+git status --short
+git diff --cached
+git diff --cached --check
+```
+
+Use an appropriate Conventional Commit message. For documentation-only changes, run relevant documentation and whitespace checks rather than unnecessarily repeating expensive tests.
+
+### Clean Environment Validation
+
+A fresh virtual environment is not required manually for every commit. Perform clean-environment installation checks when dependencies, Python versions, packaging, or environment configuration change, when diagnosing environment-specific failures, and at major phase boundaries.
+
+CI is designed to install declared dependencies into an isolated environment for each run. Dependency download caching must not replace clean installation.
+
+### Coverage
+
+Measure application statement coverage with:
+
+```bash
+python -m pytest --cov=app --cov-report=term-missing
+```
+
+Coverage measures executed code, not the completeness or correctness of tests. Cover meaningful behavior, failure paths, and security-sensitive logic. The enforceable CI coverage threshold and report policy will be finalized during Task 7.
+
+### Validation Frequency
+
+| Checkpoint | Expected validation |
+|---|---|
+| Before code commits | Review changes, dependency compatibility, Ruff, pytest, staged diff |
+| Push | Automated clean installation, dependency checks, smoke test, Ruff, pytest |
+| Pull request | Passing CI, regression tests, compatibility, security and documentation review |
+| Phase completion | Clean-environment audit, applicable integration and failure tests, coverage, benchmark evidence, documentation review |
+| Scheduled checks (planned) | Dependency vulnerability scanning, extended integration tests, and performance regression testing |
+
+Introduce additional checks as the relevant infrastructure is implemented. A comprehensive phase-quality checklist will be maintained separately when established.
+
+## Continuous Integration
+
+The GitHub Actions workflow is defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+### Configured Validation Pipeline
+
+The workflow is designed to run on branch pushes and pull requests and includes:
+
+1. Repository checkout and Python configuration.
+2. Isolated virtual environment creation.
+3. Installation of declared production and development dependencies.
+4. Dependency compatibility verification using `pip check`.
+5. Application import smoke test.
+6. Ruff linting and formatting verification.
+7. Automated pytest execution and JUnit XML reporting.
+8. Test report artifact upload when available.
+
+CI must validate committed source code without silently modifying it. Required check failures must remain genuine workflow failures.
+
+### Reports and Artifacts
+
+Generated test reports belong under `artifacts/` and should not be committed. CI preserves available JUnit reports for diagnosis, including reports from failed tests. Selected reproducible benchmark evidence may be tracked separately under `benchmarks/`.
+
+### Implementation Status
+
+The workflow is being implemented incrementally during Phase 0. Coverage enforcement and coverage artifacts are reserved for Task 7. Successful execution on GitHub-hosted runners and required branch protection checks remain subject to Task 8 verification.
+
+Additional security, integration, container, benchmark, and release workflows will be introduced when justified by project requirements.
+
+## Pull Request Guidelines
+
+Keep pull requests focused and reasonably sized. A pull request should explain:
+
+- What changed and why.
+- How the changes were tested.
+- Any API, dependency, or configuration changes.
+- Relevant security or compatibility considerations.
+- Benchmark evidence for performance-sensitive changes.
+- Related issues and documentation updates.
+
+Before merging, confirm that applicable tests pass, required CI checks succeed, new behavior is adequately tested, and no unintended changes are included.
+
+## Security Requirements
+
+- Never commit secrets, credentials, private keys, or real environment files.
+- Use `.env.example` only for safe placeholders and documented configuration names.
+- Review changes for accidental disclosure of sensitive information, including logs and test artifacts.
+- Apply least-privilege access and validate untrusted inputs.
+- Review authentication, authorization, and tenant isolation whenever relevant.
+- Do not disclose sensitive vulnerability details or credentials in public issues. Use an available private reporting channel where possible.
+- Rotate exposed credentials; removing a file from Git tracking does not erase it from repository history.
+
+Automated vulnerability and secret scanning are planned improvements, not currently verified CI capabilities.
+
+## Performance and Benchmarking
+
+Performance improvements must be supported by reproducible benchmark evidence. SentinelGraph currently uses Locust for load testing.
+
+Where applicable, document:
+
+- Baseline and updated configurations, including commit references.
+- Hardware, software versions, and deployment topology.
+- Workload characteristics, concurrency, test duration, and replica count.
+- Throughput, latency percentiles (including P95 and P99), and error rates.
+- CPU and memory utilization.
+- Relevant benchmark artifact locations and reproduction commands.
+- Phase-specific technical and business KPIs.
+
+Use comparable workloads and environments for baseline and updated measurements. Distinguish measured results from targets, hypotheses, and illustrative examples.
+
+Performance improvement claims must not be introduced without supporting evidence. This applies to commit messages, documentation, benchmark reports, and portfolio claims.
+
+See the [benchmark documentation](benchmarks/README.md) for project-specific guidance.
+
+## Documentation Standards
+
+Update relevant documentation when changing public APIs, architecture, dependencies, configuration, deployment procedures, or operational behavior.
+
+- [Project README](README.md) — project overview, features, and roadmap.
+- [Development setup](docs/development/setup.md) — installation and development instructions.
+- [API contract](docs/api/api-contract.md) — endpoint behavior and request/response contracts.
+- [Architecture documentation](docs/architecture/architecture.md) — system design.
+- [Architecture decision records](docs/decisions/) — significant engineering decisions.
+- [Benchmarks](benchmarks/) — reproducible performance evidence.
+
+Clearly distinguish implemented, in-development, and planned functionality. Do not present unverified capabilities or measurements as completed results.
+
+## References
+
+- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
+- [Ruff Documentation](https://docs.astral.sh/ruff/)
+- [Pytest Documentation](https://docs.pytest.org/)
+- [GitHub Actions Documentation](https://docs.github.com/en/actions)
+
+---
+
+**SentinelGraph engineering principle:** Build deliberately, validate continuously, document decisions, and support claims with evidence.
