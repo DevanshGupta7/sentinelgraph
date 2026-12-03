@@ -121,3 +121,28 @@ jobs:
               print(f"Status code: {response.status_code}")
               print(f"Response: {response.json()}")
           PYTHON
+
+      # Prepare directory for automated test reports
+      - name: Prepare test report directory
+        run: mkdir -p artifacts/test-results
+
+      # Execute automated test suite
+      - name: Run automated tests
+        run: |
+          python -m pytest \
+            --no-cov \
+            -v \
+            --strict-markers \
+            --strict-config \
+            --durations=10 \
+            --junitxml=artifacts/test-results/pytest.xml
+
+      # Preserve test results even when tests fail
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-results
+          path: artifacts/test-results/pytest.xml
+          retention-days: 14
+          if-no-files-found: warn
