@@ -163,26 +163,48 @@ jobs:
               print("Health endpoint smoke test passed")
               print(f"Status code: {response.status_code}")
           PYTHON
+      
+      # ====================================================
+      # Prepare test and coverage report directories
+      # ====================================================
+
+      - name: Prepare report directories
+        run: |
+          mkdir -p artifacts/test-results
+          mkdir -p artifacts/coverage
 
       # ====================================================
-      # Automated testing
+      # Execute tests and enforce coverage policy
       # ====================================================
 
-      - name: Prepare test report directory
-        run: mkdir -p artifacts/test-results
-
-      - name: Run automated tests
+      - name: Run automated tests with coverage
         run: |
           python -m pytest \
-            --no-cov \
             -v \
             --strict-markers \
             --strict-config \
             --durations=10 \
+            --cov \
+            --cov-config=pyproject.toml \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-report=html \
             --junitxml=artifacts/test-results/pytest.xml
 
       # ====================================================
-      # Test report artifacts
+      # Verify required reports were generated
+      # ====================================================
+      
+      - name: Verify generated reports
+        run: |
+          test -s artifacts/test-results/pytest.xml
+          test -s artifacts/coverage/coverage.xml
+          test -s artifacts/coverage/html/index.html
+
+          echo "All required reports generated successfully"
+      
+      # ====================================================
+      # Preserve automated test results
       # ====================================================
 
       - name: Upload test results
@@ -191,5 +213,18 @@ jobs:
         with:
           name: pytest-results
           path: artifacts/test-results/pytest.xml
+          retention-days: 14
+          if-no-files-found: warn
+
+      # ====================================================
+      # Preserve generated coverage reports
+      # ====================================================
+      
+      - name: Upload coverage reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: artifacts/coverage/
           retention-days: 14
           if-no-files-found: warn
