@@ -1,4 +1,3 @@
-
 # SentinelGraph - Python Tooling Configuration
 
 [tool.ruff]
@@ -41,3 +40,30 @@ indent-style = "space"
 line-ending = "lf"
 skip-magic-trailing-comma = false
 docstring-code-format = true
+
+[tool.coverage.run]
+
+branch = true
+
+source = ["app"]
+
+relative_files = true
+
+[tool.coverage.report]
+
+fail_under = 90
+
+show_missing = true
+
+precision = 2
+
+skip_empty = true
+
+[tool.coverage.html]
+
+directory = "artifacts/coverage/html"
+title = "SentinelGraph Coverage Report"
+
+[tool.coverage.xml]
+
+output = "artifacts/coverage/coverage.xml"
