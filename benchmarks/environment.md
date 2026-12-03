@@ -308,3 +308,39 @@ Performance comparisons across different environments must explicitly document r
 ---
 
 **Inventory verification status:** Hardware specifications and installed software versions verified on 2026-12-03. Benchmark-specific power, thermal, workload, container-runtime, and execution conditions remain subject to individual run verification.
+
+## Containerized Load-Generation Environment
+
+SentinelGraph uses the official Locust Docker image for local load generation.
+
+| Parameter | Configuration |
+|---|---|
+| Load generator | Locust |
+| Locust image | `locustio/locust:2.47.0` |
+| Container operating system | Linux |
+| Container runtime | Docker Desktop |
+| Benchmark configuration | `compose.benchmark.yml` |
+| Application execution | Native Windows for initial smoke tests |
+| Load generator execution | Linux container |
+| Application target | `http://host.docker.internal:8000` |
+| Load-test source mount | Read-only |
+| Artifact output mount | Read-write |
+| Docker backend | Record after verification |
+| Docker CPU allocation | Record after verification |
+| Docker memory allocation | Record after verification |
+
+### Engineering Rationale
+
+Native Windows Locust execution encountered an Application Control restriction while importing the gevent native extension.
+
+Containerized execution provides a Linux-native runtime without requiring modification or disabling of Windows security protections.
+
+### Experimental Limitations
+
+The hybrid Windows application and Linux load-generator topology introduces virtualization and container-to-host networking overhead.
+
+The application and load generator continue to share the physical host's resources.
+
+Measurements collected using this topology must not be treated as equivalent to native loopback benchmarks or independently provisioned production infrastructure.
+
+The execution topology, image identifier, software versions, and resource allocation must be recorded for each controlled benchmark configuration.

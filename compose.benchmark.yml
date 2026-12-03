@@ -1,0 +1,25 @@
+
+name: sentinelgraph-benchmark
+
+services:
+  locust:
+    image: locustio/locust:2.47.0
+
+    working_dir: /workspace
+
+    environment:
+      PYTHONPATH: /workspace
+
+    volumes:
+      - ./load_tests:/workspace/load_tests:ro
+      - ./artifacts/benchmarks:/workspace/artifacts
+
+    ports:
+      - "127.0.0.1:8089:8089"
+
+    command:
+      - "-f"
+      - "load_tests/locustfile.py"
+      - "--host"
+      - "http://host.docker.internal:8000"
+      - "--class-picker"
