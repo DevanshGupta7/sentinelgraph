@@ -9,6 +9,7 @@ Thank you for contributing to SentinelGraph — a distributed AI gateway and sec
 - [Commit Message Conventions](#commit-message-conventions)
 - [Python Code Quality Standards](#python-code-quality-standards)
 - [Testing and Validation](#testing-and-validation)
+  - [Coverage Policy](#coverage-policy)
 - [Continuous Integration](#continuous-integration)
 - [Pull Request Guidelines](#pull-request-guidelines)
 - [Security Requirements](#security-requirements)
@@ -272,22 +273,35 @@ A fresh virtual environment is not required manually for every commit. Perform c
 
 CI is designed to install declared dependencies into an isolated environment for each run. Dependency download caching must not replace clean installation.
 
-### Coverage
+### Coverage Policy
 
-Measure application statement coverage with:
+SentinelGraph uses pytest-cov and Coverage.py to measure executable statements and branch destinations in application source code. Coverage settings are centralized in `pyproject.toml`.
+
+- Minimum combined application coverage: 90%.
+- Desired combined application coverage: 95% or higher.
+- All mandatory automated tests must pass.
+- Security-critical modules should aim for comprehensive statement and branch coverage, with meaningful tests for authentication, authorization, rate limiting, quotas, and tenant isolation as these capabilities are implemented.
+
+Run the normal test suite with `python -m pytest -q`. To measure coverage explicitly:
 
 ```bash
-python -m pytest --cov=app --cov-report=term-missing
+python -m pytest --cov --cov-config=pyproject.toml --cov-report=term-missing
 ```
 
-Coverage measures executed code, not the completeness or correctness of tests. Cover meaningful behavior, failure paths, and security-sensitive logic. The enforceable CI coverage threshold and report policy will be finalized during Task 7.
+To generate all coverage reports:
+
+```bash
+python -m pytest --cov --cov-config=pyproject.toml --cov-report=term-missing --cov-report=xml --cov-report=html
+```
+
+Coverage percentages do not establish test correctness or security. Threshold changes and exclusions require documented engineering justification; do not lower the threshold merely to bypass a failure. Module-specific coverage targets are goals, not separately enforced gates.
 
 ### Validation Frequency
 
 | Checkpoint | Expected validation |
 |---|---|
 | Before code commits | Review changes, dependency compatibility, Ruff, pytest, staged diff |
-| Push | Automated clean installation, dependency checks, smoke test, Ruff, pytest |
+| Push | Automated clean installation, dependency checks, Ruff, smoke test, pytest, coverage |
 | Pull request | Passing CI, regression tests, compatibility, security and documentation review |
 | Phase completion | Clean-environment audit, applicable integration and failure tests, coverage, benchmark evidence, documentation review |
 | Scheduled checks (planned) | Dependency vulnerability scanning, extended integration tests, and performance regression testing |
@@ -302,24 +316,44 @@ The GitHub Actions workflow is defined in [`.github/workflows/ci.yml`](.github/w
 
 The workflow is designed to run on branch pushes and pull requests and includes:
 
-1. Repository checkout and Python configuration.
-2. Isolated virtual environment creation.
+1. Repository checkout and Python configuration, with pip download caching.
+2. Clean virtual environment creation and interpreter isolation verification.
 3. Installation of declared production and development dependencies.
 4. Dependency compatibility verification using `pip check`.
-5. Application import smoke test.
-6. Ruff linting and formatting verification.
-7. Automated pytest execution and JUnit XML reporting.
-8. Test report artifact upload when available.
+5. Ruff linting and formatting verification.
+6. Application initialization and in-process `/health` smoke test using FastAPI TestClient.
+7. Automated pytest execution with combined statement and branch coverage, enforcing the configured 90% minimum.
+8. JUnit XML, coverage XML and HTML report generation and artifact upload when available.
 
-CI must validate committed source code without silently modifying it. Required check failures must remain genuine workflow failures.
+CI must validate committed source code without silently modifying it. Required check failures must remain genuine workflow failures. The smoke test does not verify a live network server.
+
+### Workflow Validation
+
+Actionlint is an optional standalone development tool for static GitHub Actions validation. On Windows, install it using `winget install --id rhysd.actionlint --exact`. Run the following from the repository root when workflow files change:
+
+```bash
+actionlint
+```
+
+Static validation does not replace execution on GitHub-hosted runners.
 
 ### Reports and Artifacts
 
-Generated test reports belong under `artifacts/` and should not be committed. CI preserves available JUnit reports for diagnosis, including reports from failed tests. Selected reproducible benchmark evidence may be tracked separately under `benchmarks/`.
+Generated reports belong under `artifacts/` and should not be committed:
+
+```text
+artifacts/
+├── test-results/pytest.xml
+└── coverage/
+    ├── coverage.xml
+    └── html/index.html
+```
+
+CI uploads available test and coverage reports, including reports from failed tests, with a requested retention period of 14 days. Selected reproducible benchmark evidence may be tracked separately under `benchmarks/`.
 
 ### Implementation Status
 
-The workflow is being implemented incrementally during Phase 0. Coverage enforcement and coverage artifacts are reserved for Task 7. Successful execution on GitHub-hosted runners and required branch protection checks remain subject to Task 8 verification.
+The supplied Phase 0 workflow includes coverage enforcement and report uploads. Successful execution on GitHub-hosted runners and required branch protection checks remain subject to Task 8 verification.
 
 Additional security, integration, container, benchmark, and release workflows will be introduced when justified by project requirements.
 
@@ -387,6 +421,9 @@ Clearly distinguish implemented, in-development, and planned functionality. Do n
 - [Ruff Documentation](https://docs.astral.sh/ruff/)
 - [Pytest Documentation](https://docs.pytest.org/)
 - [GitHub Actions Documentation](https://docs.github.com/en/actions)
+- [Coverage.py Documentation](https://coverage.readthedocs.io/)
+- [pytest-cov Documentation](https://pytest-cov.readthedocs.io/)
+- [Actionlint Documentation](https://github.com/rhysd/actionlint)
 
 ---
 
