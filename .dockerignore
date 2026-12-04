@@ -41,3 +41,6 @@ docs/
 benchmarks/
 load_tests/
 scripts/
+
+# Generated benchmark and CI artifacts
+artifacts/
