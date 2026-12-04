@@ -204,9 +204,12 @@ Monitoring improvements will be introduced before new controlled benchmark runs 
 | Docker backend | WSL2, version 3.0.5.0 |
 | Runtime OS and architecture | Linux, x86_64 |
 | Docker kernel | 6.18.58.1-microsoft-standard-WSL2 |
-| Custom `.wslconfig` | None found |
-| Docker VM reported CPU capacity | 28 logical CPUs |
-| Docker VM reported memory capacity | 8170573824 bytes (approximately 7.61 GiB) |
+| Custom `.wslconfig` | Configured (reported; file verification pending) |
+| WSL configured memory limit | 10 GiB (verification pending) |
+| WSL configured processors | 28 (verification pending) |
+| WSL configured swap | 4 GiB (verification pending) |
+| Docker VM reported CPU capacity | Previously 28 logical CPUs; re-verification pending |
+| Docker VM reported memory capacity | Post-change measurement pending; previous: 8170573824 bytes (approximately 7.61 GiB) |
 | Locust image | `locustio/locust:2.47.0` |
 | Locust image digest | `sha256:90fdf5b9632e67bb556d17784095652871be68318c5074731d911d4caaa42cc3` |
 | Locust container Python | 3.14.8 |
@@ -214,7 +217,7 @@ Monitoring improvements will be introduced before new controlled benchmark runs 
 | Benchmark Compose file | `compose.benchmark.yml` |
 | Application image identity and resource limits | Record per benchmark run |
 
-The reported Docker VM CPU and memory capacity represents the available virtualized environment, not dedicated per-container resource limits or current resource utilization.
+The reported Docker VM CPU and memory capacity represents the available virtualized environment, not dedicated per-container resource limits or current resource utilization. The configured WSL memory ceiling is not necessarily identical to Docker-reported usable memory. The new settings must be verified after restarting WSL and Docker Desktop.
 
 ### 9.2 — Task 2: Hybrid Smoke-Test Topology (Historical)
 
@@ -351,6 +354,18 @@ docker --version
 docker compose version
 ```
 
+### WSL and Docker Resource Allocation
+
+```powershell
+Get-Content "$env:USERPROFILE\.wslconfig"
+wsl --version
+docker info --format 'CPUs={{.NCPU}} MemoryBytes={{.MemTotal}}'
+$memoryBytes = [long](docker info --format '{{.MemTotal}}')
+[math]::Round($memoryBytes / 1GB, 2)
+```
+
+Record the actual Docker CPU count and memory capacity after applying the WSL configuration and restarting Docker Desktop. The `.wslconfig` contents establish configured values, not independently measured effective swap or memory capacity.
+
 ### Repository
 
 ```powershell
@@ -369,6 +384,18 @@ Create a new environment identifier or record an environment revision when signi
 
 Performance comparisons across different environments must explicitly document relevant differences.
 
+### Environment revision — WSL resource allocation (2026-12-04)
+
+| Parameter | Previous configuration | New configuration |
+|---|---|---|
+| WSL memory limit | Default | 10 GiB (verification pending) |
+| Docker-reported memory | 8170573824 bytes (approximately 7.61 GiB) | Actual output pending |
+| Custom `.wslconfig` | Absent | Configured (reported; verification pending) |
+| WSL processors | 28 logical CPUs reported by Docker | 28 configured (verification pending) |
+| Configured swap | Default | 4 GiB (verification pending) |
+
+This revision records the intended resource allocation change under SG-LOCAL-WIN-001. Preserve the previous environment values for historical smoke-test provenance. Do not attribute the new resource configuration to earlier runs. Record the post-change Docker inventory and verification date before using this revision for controlled benchmarks.
+
 ---
 
-**Inventory verification status:** Hardware specifications and installed software versions verified on 2026-12-03. Docker runtime inventory, image digest, container dependency versions and workload discovery verified on 2026-12-04 at repository revision `574387c` (abbreviated). Benchmark-specific power, thermal and execution conditions remain subject to individual run verification.
+**Inventory verification status:** Hardware specifications and installed software versions verified on 2026-12-03. Docker runtime inventory, image digest, container dependency versions and workload discovery verified on 2026-12-04 at repository revision `574387c` (abbreviated). The WSL resource allocation revision dated 2026-12-04 is pending post-change verification. Benchmark-specific power, thermal and execution conditions remain subject to individual run verification.
