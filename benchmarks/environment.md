@@ -260,20 +260,41 @@ The load generator communicates with the gateway through Docker's internal Compo
 
 Application and load-generation containers continue to share physical host and Docker VM resources. Containerization provides environment isolation and improved reproducibility but does not eliminate resource contention.
 
+#### Benchmark Worker and Resource Configuration
+
+The benchmark Compose environment supports configurable Uvicorn workers and container resource limits.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SG_GATEWAY_WORKERS` | `1` | Gateway worker process count |
+| `SG_GATEWAY_CPUS` | `8.0` | Gateway CPU limit |
+| `SG_GATEWAY_MEMORY` | `3g` | Gateway memory limit |
+| `SG_LOCUST_CPUS` | `4.0` | Load-generator CPU limit |
+| `SG_LOCUST_MEMORY` | `2g` | Load-generator memory limit |
+
+Supported worker configurations for initial scaling experiments are 1, 2, 4, and 8 workers. Resource limits must remain constant when worker count is the independent experimental variable.
+
+CPU limits represent CPU-time quotas rather than dedicated physical cores. Memory limits represent maximum permitted container memory usage rather than reserved memory. The gateway limits apply to the entire container, including all Uvicorn workers, rather than to each worker individually.
+
+The existing `/health` endpoint and Compose health checks provide basic application availability verification. They do not independently establish that every worker is ready, that the application is operating at its maximum capacity, or that performance targets have been met.
+
+**Verification status:** G3.3.4 inspection output confirms the configured worker counts, observed worker processes, gateway health, CPU quota of 8 CPUs (8000000000 NanoCPUs), and memory limit of 3 GiB (3221225472 bytes) for the 1-, 2-, and 4-worker configurations. Internal health probes returned healthy responses for these configurations. The 8-worker container reached a healthy state, but its complete inspection and final verification summary have not been supplied. Locust limits of 4 CPUs and 2 GiB are configured values; effective container limits have not been independently verified in the supplied output. Compose defaults are documented as supplied and should be checked against the resolved Compose configuration.
+
+These observations are configuration and startup verification evidence, not controlled worker-scaling measurements. Record the effective worker count and resource limits for each formal benchmark run.
+
 ### 9.4 — Benchmark Reproducibility and Measurement Controls
 
 The following configuration and measurement controls must be established and recorded before formal performance benchmarks begin:
 
 - Application image ID, digest where available, and source Git revision.
 - Application dependency versions.
-- Worker configuration.
-- Explicit CPU and memory resource limits.
+- Effective worker configuration and explicit CPU and memory resource limits (configurable; record and verify per run).
 - Application and load-generator resource monitoring.
 - Automated benchmark execution and artifact validation.
 - Warm-up, measurement and cooldown window definitions.
 - Final statistics collection and consistency verification.
 
-These controls will be established or finalized during subsequent Task 3 subtasks.
+Worker and resource configuration is documented in Section 9.3. Remaining verification and measurement controls will be finalized during subsequent Task 3 subtasks.
 
 ### 9.5 — Baseline Validity
 
