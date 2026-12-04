@@ -2,34 +2,27 @@
 
 ## Overview
 
-This directory contains performance measurements, experimental methodologies, reference environments, baseline reports, and business KPI evaluations for SentinelGraph.
-
-The objective is to establish reproducible engineering evidence for evaluating application performance, scalability, reliability, resource utilization, and future security and AI capabilities.
-
-All performance claims must be supported by documented measurements and appropriately qualified experimental conditions.
+This directory contains performance evaluation protocols, environment records, workloads, historical measurements, baseline reports and phase-specific KPI evidence. Claims must be measurable, traceable and appropriately qualified.
 
 ## Benchmarking Standards
 
-SentinelGraph follows a standardized performance evaluation methodology.
+- [Methodology](methodology.md): controlled experimental protocol, metrics and reporting policy.
+- [Environment](environment.md): verified reference host and Docker runtime inventory.
+- [Workloads](workloads.md): modular Locust scenarios and smoke-test commands.
+- [Historical archive](results/historical/README.md): exploratory k6 evidence and limitations.
+- [Historical index](results/historical/index.csv): evidence catalog.
 
-- [Benchmark methodology](methodology.md) — experimental protocols, workload definitions, performance metrics, and reporting requirements.
-- [Benchmark environment](environment.md) — verified reference hardware, software, and execution configuration.
+## Tools
 
-Historical exploratory measurements are preserved separately from newly conducted controlled benchmarks.
-
-Performance results must identify their workload, application revision, execution environment, and relevant limitations.
-
-Local development benchmarks must not be presented as controlled production-capacity measurements.
-
-## Benchmarking Tools
-
-| Tool | Purpose |
+| Tool | Responsibility |
 |---|---|
 | Locust | HTTP workload generation |
-| Uvicorn | Application serving and worker configurations |
-| psutil | System resource monitoring |
-| Python | Measurement processing and future automation |
+| FastAPI and Uvicorn | Application execution |
+| Docker and Compose | Containerized load generation and planned controlled topology |
+| psutil | Existing host-wide monitoring |
+| Python | Measurement processing and planned automation |
 | CSV and JSON | Structured result storage |
+| Git | Revision tracking |
 
 ## Directory Structure
 
@@ -38,102 +31,60 @@ benchmarks/
 ├── README.md
 ├── methodology.md
 ├── environment.md
+├── workloads.md
+├── environments/
+│   ├── SG-LOCAL-WIN-000/environment.md
+│   └── SG-LOCAL-WIN-001/pip-freeze-2026-12-03.txt
 ├── baseline/
 ├── reports/
 └── results/
+    └── historical/
+        ├── README.md
+        ├── index.csv
+        └── k6/
 ```
 
-| Path | Responsibility |
+The historical environment records incomplete provenance; the current environment records the verified host. Baseline definitions and analyzed reports will be added as controlled experiments are implemented. Generated smoke-test artifacts live under the ignored `artifacts/benchmarks/` directory; durable formal evidence storage will be established in Task 3.
+
+Implementation: [`load_tests/locustfile.py`](../load_tests/locustfile.py), [`load_tests/scenarios/`](../load_tests/scenarios/), [`compose.benchmark.yml`](../compose.benchmark.yml), and [`scripts/monitor.py`](../scripts/monitor.py).
+
+## Current Workloads
+
+HealthUser, SearchUser, ExpensiveUser and MixedUser are implemented. All four have been discovered in Docker. The supplied ExpensiveUser smoke-test CSV records 43 requests and zero failures; remaining runtime evidence is pending review. The expensive endpoint simulates delay, not LLM inference.
+
+## Execution Topology
+
+Task 2 uses native Windows API execution and Linux Locust through Docker Desktop. Task 3 will establish fully containerized API and Locust execution on a dedicated Compose network. Task 4 will establish the first controlled baseline. These topologies must not be treated as equivalent experimental conditions.
+
+## Evidence Classification
+
+| Level | Meaning |
 |---|---|
-| `methodology.md` | Standard experimental methodology |
-| `environment.md` | Reference benchmark environment |
-| `baseline/` | Baseline benchmark definitions and related records |
-| `reports/` | Analyzed benchmark reports |
-| `results/` | Historical and raw benchmark measurements |
+| E0 | Unverified historical record |
+| E1 | Historical exploratory record with inspected supporting evidence |
+| E2 | Controlled reproducible benchmark |
+| E3 | Controlled production-representative benchmark |
 
-Supporting implementation files are located at:
+Historical raw and summary k6 records disagree and remain separate. Earlier Locust exports are unavailable; screenshots, if recovered, are exploratory evidence. Smoke tests validate functionality and are excluded from the formal baseline.
 
-- [`../load_tests/locustfile.py`](../load_tests/locustfile.py)
-- [`../scripts/monitor.py`](../scripts/monitor.py)
+## Performance and Reporting Policy
 
-The directory structure will evolve as benchmark management and automation are implemented.
-
-## Current Workload
-
-The current Locust implementation executes requests against the simulated expensive-operation endpoint.
-
-| Parameter | Configuration |
-|---|---|
-| Endpoint | `POST /api/expensive` |
-| Request payload | `{"query": "test"}` |
-| User wait time | Randomized between 100 and 500 milliseconds |
-| Active workload | 100% expensive-operation requests |
-
-Historical search endpoint benchmarks may use different workload definitions.
-
-The expensive-operation endpoint is a simulated workload and must not be represented as real LLM inference.
-
-## Performance Metrics
-
-Benchmark reports should record applicable metrics, including:
-
-- Request throughput.
-- Successful request throughput.
-- Mean and median response times.
-- P95 and P99 response latency.
-- Request failures and error rates.
-- System and application resource utilization where available.
-- Worker or replica scaling efficiency.
-- Phase-specific engineering and business KPIs.
-
-## Result Classification
-
-### Historical Exploratory Measurements
-
-Measurements collected before adoption of the standardized benchmark methodology.
-
-These results provide useful engineering observations but may lack complete experimental controls, repeatability, or environment metadata.
-
-### Controlled Benchmark Measurements
-
-Measurements collected using a documented workload, environment, application revision, and repeatable experimental procedure.
-
-Controlled comparisons should isolate the primary independent variable and document deviations from the established methodology.
-
-## Reporting Policy
-
-- Preserve original measurements.
-- Keep derived summaries separate from raw data.
-- Never fabricate missing measurements or metadata.
-- Distinguish measured results from acceptance targets.
-- Report relevant limitations and sources of variability.
-- Avoid selectively reporting favorable experiments.
-- Do not claim production-level performance from local exploratory benchmarks.
-- Support business impact claims with reproducible evidence.
+Report total and successful throughput, latency distributions, failures, resource utilization where available, scaling efficiency and phase-specific KPIs. Preserve raw evidence separately from derived metrics, record unknown metadata explicitly, distinguish measured values from targets, and retain unfavorable results. Never claim production capacity from local simulated workloads.
 
 ## Current Limitations
 
-Initial benchmarks use a local development environment.
-
-The existing resource-monitoring script collects system-wide CPU and memory utilization rather than application-specific resource utilization.
-
-The monitoring output file can be overwritten by subsequent runs and must be archived before reuse.
-
-Local worker scaling is not equivalent to distributed gateway replica scaling.
+Both services share one physical laptop. The existing monitor collects host-wide CPU and RAM, overwrites its CSV and does not measure containers separately. Worker processes are not distributed replicas. Container monitoring and measurement-window automation are planned, not implemented.
 
 ## Development Status
 
 | Component | Status |
 |---|---|
-| Benchmark methodology | Documented |
-| Reference environment | Inventoried |
-| Existing Locust workload | Available |
-| System resource monitoring | Available with documented limitations |
-| Historical measurement organization | Pending |
-| Controlled benchmark automation | Planned |
-| Initial baseline report | Pending |
+| Methodology and host inventory | Documented |
+| Historical k6 archive | Organized |
+| Modular Locust scenarios | Implemented; class discovery verified |
+| Hybrid smoke testing | ExpensiveUser evidence supplied; other evidence pending |
+| Fully containerized benchmark infrastructure | Planned for Task 3 |
+| Controlled baseline | Pending Task 4 |
 | Phase 0 KPI evaluation | Pending |
-
----
 
 **Engineering principle:** Measure before optimizing, preserve the evidence, and make only defensible performance claims.

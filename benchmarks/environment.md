@@ -136,14 +136,14 @@ Host-based and container-based execution are separate benchmark configurations u
 | Load generator | Locust |
 | Entry point | `load_tests/locustfile.py` |
 | Workload definitions | [workloads.md](workloads.md) |
-| Proposed scenario classes | HealthUser, SearchUser, ExpensiveUser, MixedUser |
+| Implemented scenario classes | HealthUser, SearchUser, ExpensiveUser, MixedUser |
 | User wait-time distribution | `between(0.1, 0.5)` |
 | Expected mean wait time | 300 ms |
-| Configured request timeout | 10 seconds (verify against current source) |
+| Configured request timeout | 10 seconds (HTTP client timeout, not a total wall-clock deadline) |
 | Target virtual users and spawn rate | Scenario-specific |
 | Run duration and measurement window | Recorded per run |
 
-The modular workload configuration is based on the Task 2 implementation plan; verify the actual source and smoke-test results before treating it as validated. Historical k6 workloads must not be assumed to match current Locust workloads.
+The modular workload source and Docker class discovery were verified on 2026-12-04. ExpensiveUser recorded 43 requests and zero failures in the supplied smoke-test CSV. Runtime evidence for the other three scenarios has not been supplied. Historical k6 workloads must not be assumed to match current Locust workloads.
 
 Hybrid smoke testing and fully containerized controlled benchmarking are distinct execution topologies. Both share physical host resources.
 
@@ -198,17 +198,22 @@ Monitoring improvements will be introduced before new controlled benchmark runs 
 | Docker client version | 29.10.1 |
 | Docker client build | c48360f |
 | Docker Compose version | v5.8.1 |
-| Docker engine version and availability | Pending runtime verification |
-| Docker backend | Not recorded |
-| Docker VM CPU and memory allocation | Not recorded |
-| Locust image | `locustio/locust:2.47.0` (planned configuration) |
-| Locust image digest and Python version | Pending verification |
-| Benchmark Compose file | `compose.benchmark.yml` (verify current file) |
+| Docker engine availability | Verified operational on 2026-12-04; server version not recorded |
+| Docker backend | WSL2, version 3.0.5.0 |
+| Runtime OS and architecture | Linux, x86_64 |
+| Docker kernel | 6.18.58.1-microsoft-standard-WSL2 |
+| Custom `.wslconfig` | None found |
+| Docker VM reported CPU and memory capacity | 28 logical CPUs; 8170573824 bytes (approximately 7.61 GiB) |
+| Locust image | `locustio/locust:2.47.0` |
+| Locust image digest | `sha256:90fdf5b9632e67bb556d17784095652871be68318c5074731d911d4caaa42cc3` |
+| Locust container Python | 3.14.8 |
+| Locust container dependencies | Locust 2.47.0; gevent 26.9.0; geventhttpclient 2.6.1; greenlet 3.5.6; psutil 7.2.2 |
+| Benchmark Compose file | `compose.benchmark.yml` (configuration verified 2026-12-04) |
 | Application image and resource limits | Record per run |
 
 ### Task 2 — Hybrid smoke-test topology
 
-The intended configuration runs the API on Windows and Locust in a Linux container, targeting `http://host.docker.internal:8000`. The workload source mount is intended to be read-only and the artifact output mount read-write. Native Windows Locust execution encountered an Application Control restriction while importing a gevent native extension. Linux execution avoids loading that Windows extension without disabling Windows security protections.
+The verified Compose configuration targets a hybrid environment that runs the API on Windows and Locust in a Linux container, targeting `http://host.docker.internal:8000`. The workload source mount is read-only and the artifact output mount read-write. The reported VM memory is not a per-container limit or current usage. Native Windows Locust execution encountered an Application Control restriction while importing a gevent native extension. Linux execution avoids loading that Windows extension without disabling Windows security protections.
 
 ### Task 3 — Fully containerized topology (planned)
 
@@ -307,4 +312,4 @@ Performance comparisons across different environments must explicitly document r
 
 ---
 
-**Inventory verification status:** Hardware specifications and installed software versions verified on 2026-12-03. Benchmark-specific power, thermal, workload, container-runtime, and execution conditions remain subject to individual run verification.
+**Inventory verification status:** Hardware specifications and installed software versions verified on 2026-12-03. Docker runtime inventory, image digest, container dependency versions and workload discovery verified on 2026-12-04 at repository revision `574387c` (abbreviated). Benchmark-specific power, thermal and execution conditions remain subject to individual run verification.
