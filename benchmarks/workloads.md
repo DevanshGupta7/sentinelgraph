@@ -34,7 +34,7 @@ Start the Windows API separately. With Docker Desktop running, execute from the 
 ```powershell
 docker compose -f compose.benchmark.yml run --rm locust -f load_tests/locustfile.py --list
 
-docker compose -f compose.benchmark.yml run --rm locust -f load_tests/locustfile.py --headless --host http://host.docker.internal:8000 -u 5 -r 1 -t 30s --stop-timeout 15 HealthUser
+docker compose -f compose.benchmark.yml run --rm locust -f load_tests/locustfile.py --headless --host http://gateway:8000 -u 5 -r 1 -t 30s --stop-timeout 15 HealthUser
 ```
 
 Repeat independently for SearchUser, ExpensiveUser and MixedUser. Verify positive request counts, zero unexpected failures and exceptions, and all intended endpoints exercised. Check payload and response contracts separately. Smoke tests are not formal performance benchmarks.

@@ -193,6 +193,8 @@ Monitoring improvements will be introduced before new controlled benchmark runs 
 
 ## 9. Container Environment
 
+### 9.1 — Container Infrastructure
+
 | Parameter | Value |
 |---|---|
 | Docker client version | 29.10.1 |
@@ -203,23 +205,80 @@ Monitoring improvements will be introduced before new controlled benchmark runs 
 | Runtime OS and architecture | Linux, x86_64 |
 | Docker kernel | 6.18.58.1-microsoft-standard-WSL2 |
 | Custom `.wslconfig` | None found |
-| Docker VM reported CPU and memory capacity | 28 logical CPUs; 8170573824 bytes (approximately 7.61 GiB) |
+| Docker VM reported CPU capacity | 28 logical CPUs |
+| Docker VM reported memory capacity | 8170573824 bytes (approximately 7.61 GiB) |
 | Locust image | `locustio/locust:2.47.0` |
 | Locust image digest | `sha256:90fdf5b9632e67bb556d17784095652871be68318c5074731d911d4caaa42cc3` |
 | Locust container Python | 3.14.8 |
 | Locust container dependencies | Locust 2.47.0; gevent 26.9.0; geventhttpclient 2.6.1; greenlet 3.5.6; psutil 7.2.2 |
-| Benchmark Compose file | `compose.benchmark.yml` (configuration verified 2026-12-04) |
-| Application image and resource limits | Record per run |
+| Benchmark Compose file | `compose.benchmark.yml` |
+| Application image identity and resource limits | Record per benchmark run |
 
-### Task 2 — Hybrid smoke-test topology
+The reported Docker VM CPU and memory capacity represents the available virtualized environment, not dedicated per-container resource limits or current resource utilization.
 
-The verified Compose configuration targets a hybrid environment that runs the API on Windows and Locust in a Linux container, targeting `http://host.docker.internal:8000`. The workload source mount is read-only and the artifact output mount read-write. The reported VM memory is not a per-container limit or current usage. Native Windows Locust execution encountered an Application Control restriction while importing a gevent native extension. Linux execution avoids loading that Windows extension without disabling Windows security protections.
+### 9.2 — Task 2: Hybrid Smoke-Test Topology (Historical)
 
-### Task 3 — Fully containerized topology (planned)
+The initial verified Compose configuration used a hybrid environment in which the SentinelGraph API ran natively on Windows while Locust ran inside a Linux container, targeting `http://host.docker.internal:8000`.
 
-The API and Locust will run in separate Linux containers on a dedicated Compose network. The final service name, image digests, dependency versions, resource limits, health checks and monitoring configuration must be verified during Task 3 before formal benchmarks begin.
+The workload source mount was read-only, while the benchmark artifact output mount was read-write.
 
-Hybrid smoke tests are not the formal baseline. Container-to-host networking, container networking and native loopback are distinct measurement environments. Containerization does not eliminate shared physical host resource contention.
+Native Windows Locust execution encountered an Application Control restriction while importing a gevent native extension. Containerized Linux execution avoided loading the affected Windows extension without requiring Windows security protections to be disabled.
+
+This topology is retained as historical engineering context and is not the reference environment for formal Phase 0 performance benchmarks.
+
+### 9.3 — Task 3: Fully Containerized Benchmark Topology
+
+SentinelGraph's benchmark environment runs the API and Locust in separate Linux containers managed through `compose.benchmark.yml`.
+
+| Parameter | Configuration |
+|---|---|
+| Compose project | `sentinelgraph-benchmark` |
+| API service | `gateway` |
+| API image | `sentinelgraph:benchmark` |
+| API Python runtime | 3.14.10 |
+| API runtime UID/GID | 10001:10001 |
+| Load generator service | `locust` |
+| Locust version | 2.47.0 |
+| Locust Python runtime | 3.14.8 |
+| Network driver | Bridge |
+| Application target | `http://gateway:8000` |
+| API host port publication | None |
+| Locust UI binding | `127.0.0.1:8089` |
+| Application workers | 1 by default |
+| Automatic restart | Disabled |
+| Application health check | Enabled |
+| Base image references | Digest-pinned |
+| Workload source mount | Read-only |
+| Artifact storage | Read-write host bind mount |
+
+The fully containerized topology is the intended reference environment for controlled Phase 0 benchmarks.
+
+The load generator communicates with the gateway through Docker's internal Compose network using service-name resolution. Application requests do not require publication of the gateway port to the Windows host.
+
+Application and load-generation containers continue to share physical host and Docker VM resources. Containerization provides environment isolation and improved reproducibility but does not eliminate resource contention.
+
+### 9.4 — Benchmark Reproducibility and Measurement Controls
+
+The following configuration and measurement controls must be established and recorded before formal performance benchmarks begin:
+
+- Application image ID, digest where available, and source Git revision.
+- Application dependency versions.
+- Worker configuration.
+- Explicit CPU and memory resource limits.
+- Application and load-generator resource monitoring.
+- Automated benchmark execution and artifact validation.
+- Warm-up, measurement and cooldown window definitions.
+- Final statistics collection and consistency verification.
+
+These controls will be established or finalized during subsequent Task 3 subtasks.
+
+### 9.5 — Baseline Validity
+
+Hybrid container-to-host networking, fully containerized bridge networking and native loopback networking represent distinct measurement environments. Results obtained from these environments must not be treated as directly equivalent without appropriate experimental controls.
+
+Smoke-test observations constitute functional verification evidence only. They must not be represented as the official controlled performance baseline.
+
+Formal Phase 0 performance claims must be supported by reproducible benchmark configurations, validated measurement artifacts and explicitly documented experimental conditions.
 
 ## 10. Environmental Controls
 
