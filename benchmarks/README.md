@@ -9,6 +9,7 @@ This directory contains performance evaluation protocols, environment records, w
 - [Methodology](methodology.md): controlled experimental protocol, metrics and reporting policy.
 - [Environment](environment.md): verified reference host, Docker runtime inventory and benchmark topology.
 - [Workloads](workloads.md): modular Locust scenarios and smoke-test commands.
+- [Automated benchmark runner](runner.md) — execution, measurement lifecycle, resource monitoring and artifact management.
 - [Historical archive](results/historical/README.md): exploratory k6 evidence and limitations.
 - [Historical index](results/historical/index.csv): evidence catalog.
 
