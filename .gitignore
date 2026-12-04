@@ -145,6 +145,7 @@ system_metrics.csv
 
 # Generated CI artifacts
 /artifacts/
+artifacts/
 
 # Python test artifacts
 .pytest_cache/
