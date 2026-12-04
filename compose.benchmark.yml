@@ -16,6 +16,21 @@ services:
       LOG_LEVEL: INFO
       LOG_FILE: /var/log/sentinelgraph/sentinelgraph.log
 
+    command:
+      - "python"
+      - "-m"
+      - "uvicorn"
+      - "app.main:app"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8000"
+      - "--workers"
+      - "${SG_GATEWAY_WORKERS:-1}"
+
+    cpus: "${SG_GATEWAY_CPUS:-8.0}"
+    mem_limit: "${SG_GATEWAY_MEMORY:-3g}"
+
     expose:
       - "8000"
 
@@ -23,7 +38,6 @@ services:
       - benchmark
 
     restart: "no"
-
     stop_grace_period: 30s
 
     healthcheck:
@@ -51,6 +65,9 @@ services:
     environment:
       PYTHONPATH: /workspace
 
+    cpus: "${SG_LOCUST_CPUS:-4.0}"
+    mem_limit: "${SG_LOCUST_MEMORY:-2g}"
+
     volumes:
       - ./load_tests:/workspace/load_tests:ro
       - ./artifacts/benchmarks:/workspace/artifacts
@@ -66,7 +83,6 @@ services:
         condition: service_healthy
 
     restart: "no"
-
     stop_grace_period: 30s
 
     command:
