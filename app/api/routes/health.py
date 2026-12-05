@@ -7,7 +7,7 @@ router = APIRouter()
     "/health",
     status_code=status.HTTP_200_OK,
 )
-def health():
+async def health():
     return {
         "status": "healthy",
         "service": "SentinelGraph",

@@ -401,8 +401,20 @@ def run_once(args, suite, index, project, env, images, commit):
                 gateway_info, locust_info = inspect(gateway, locust)
                 if not gateway_info["State"]["Running"]:
                     raise RuntimeError("Gateway stopped during benchmark")
-                if gateway_info["State"]["Health"]["Status"] != "healthy":
+
+                health_state = gateway_info["State"].get("Health", {})
+
+                if health_state.get("Status") != "healthy":
+                    (output / "gateway-health-failure.json").write_text(
+                        json.dumps(
+                            gateway_info["State"],
+                            indent=2,
+                        ),
+                        encoding="utf-8",
+                    )
+
                     raise RuntimeError("Gateway became unhealthy")
+
                 if not locust_info["State"]["Running"]:
                     break
                 if time.monotonic() > deadline:
