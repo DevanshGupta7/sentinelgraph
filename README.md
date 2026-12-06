@@ -1,606 +1,425 @@
 # SentinelGraph
-### GraphRAG-Powered, Multi-Tenant AI Security Gateway
 
-**Securing AI infrastructure through intelligent API protection, traffic intelligence, and graph-based security reasoning.**
+**Distributed AI Gateway & Security Intelligence**
 
-[![SentinelGraph CI](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml/badge.svg?branch=starting&event=push)](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688.svg)](https://fastapi.tiangolo.com/)
-[![Redis](https://img.shields.io/badge/Redis-Planned-red.svg)](https://redis.io/)
-[![Neo4j](https://img.shields.io/badge/Neo4j-Planned-008CC1.svg)](https://neo4j.com/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![CI workflow](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml)
+![Python 3.14](https://img.shields.io/badge/Python-3.14-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-Gateway-009688)
+![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED)
+![Phase](https://img.shields.io/badge/Phase%200-Closure%20in%20progress-blue)
 
----
+An engineering-first platform designed to protect AI APIs, control inference expenditure, isolate tenant workloads, and turn security telemetry into actionable, evidence-backed investigations.
 
-## 1. Project Overview
+> **Development status:** Phase 0 engineering foundation and controlled benchmark baseline are complete. Final release checks and milestone publication are pending. Distributed security, AI caching, threat detection and GraphRAG are planned, not implemented features.
 
-SentinelGraph is an intelligent API security gateway designed to protect modern AI-powered applications from abuse, suspicious traffic, unauthorized access, and resource exhaustion.
+## Contents
 
-As organizations increasingly integrate Large Language Models (LLMs), AI agents, and external AI services into their applications, securing AI infrastructure becomes increasingly important.
+- [Problem and objective](#problem-and-objective)
+- [Current capabilities](#current-capabilities)
+- [Architecture](#architecture)
+- [Technology stack](#technology-stack)
+- [Quick start](#quick-start)
+- [API reference](#api-reference)
+- [Verified performance baseline](#verified-performance-baseline)
+- [Reproduce the benchmarks](#reproduce-the-benchmarks)
+- [Testing and quality](#testing-and-quality)
+- [Business and engineering KPIs](#business-and-engineering-kpis)
+- [Development roadmap](#development-roadmap)
+- [Repository structure](#repository-structure)
+- [Documentation](#documentation)
+- [Security and limitations](#security-and-limitations)
+- [Contributing](#contributing)
+- [License](#license)
+- [Author](#author)
 
-Traditional API gateways primarily focus on request routing, authentication, and conventional rate limiting. SentinelGraph aims to extend these capabilities by combining API security, traffic analysis, machine learning, graph-based relationship detection, and Retrieval-Augmented Generation (RAG).
+## Problem and objective
 
-The system is being developed as a multi-tenant AI security gateway that can monitor API activity, identify suspicious behavioral patterns, and provide explainable security insights.
+AI-backed applications face a combination of operational and security challenges:
 
-### Core Vision
-
-Build an intelligent security layer between clients and AI-powered backend services that can:
-
-- Authenticate and authorize API requests.
-- Monitor and track incoming traffic.
-- Enforce configurable rate limits and usage quotas.
-- Detect suspicious traffic patterns using machine learning.
-- Discover relationships between suspicious entities using graph databases.
-- Generate contextual security explanations using GraphRAG.
-- Support isolated environments for multiple organizations.
-
----
-
-## 2. Problem Statement
-
-AI-powered applications introduce new security and infrastructure challenges.
-
-Some common problems include:
-
-| Problem | Business Impact |
+| Challenge | Intended SentinelGraph response |
 |---|---|
-| API abuse | Unauthorized or excessive resource consumption |
-| Uncontrolled API usage | Increased infrastructure and inference costs |
-| Credential misuse | Unauthorized access to protected services |
-| Traffic anomalies | Potential automated attacks or suspicious behavior |
-| Distributed abuse | Difficulties identifying related malicious entities |
-| Lack of explainability | Security teams struggle to understand why activity is suspicious |
+| Bursty or abusive traffic exhausts shared capacity | Atomic distributed admission control and rate limiting |
+| Unbounded inference requests increase expenditure | Per-tenant token budgets and quota enforcement |
+| Repeated semantically similar requests incur unnecessary provider calls | Quality-gated, tenant-scoped semantic caching |
+| Expensive requests delay lightweight operations | Measured concurrency tuning and workload protection |
+| Coordinated abuse spans accounts, IPs and API keys | Graph-based relationships and ML-assisted detection |
+| Fragmented security events slow investigation | Evidence-backed GraphRAG investigations |
 
-For example, an organization operating an AI-powered customer support platform may experience:
+The objective is to build a single gateway and security intelligence platform whose benefits can be evaluated against explicit baselines. Cost reduction, detection accuracy and investigation speed will be measured as the corresponding features are implemented, not assumed from architectural choices.
 
-1. A compromised API key generating excessive requests.
-2. Multiple IP addresses accessing the same account.
-3. Unexpected spikes in expensive LLM inference requests.
-4. Repeated requests designed to exhaust API resources.
-5. Difficulty connecting suspicious IP addresses, accounts, and API keys.
+## Current capabilities
 
-Traditional request-level monitoring may not provide enough contextual information to investigate these relationships.
+### Implemented in Phase 0
 
-### Proposed Solution
+- Modular FastAPI application with separate routes, settings, models and middleware.
+- Centralized environment configuration and request logging with request IDs and durations.
+- Health, simulated lightweight search and simulated blocking-workload endpoints.
+- Containerized development and isolated benchmark environments.
+- Automated unit, integration and middleware tests, Ruff and coverage reporting.
+- GitHub Actions CI and documented contribution workflow.
+- Locust workload scenarios, automated benchmark lifecycle management and host/container resource sampling.
+- Preserved historical experiments and a verified controlled performance baseline.
 
-SentinelGraph aims to address these challenges through a layered architecture combining:
+### Planned functionality
 
-- API gateway security.
-- Request monitoring and usage enforcement.
-- Redis-backed distributed rate limiting.
-- Machine learning-based anomaly detection.
-- Neo4j-based relationship analysis.
-- GraphRAG-powered security explanations.
+API-key authentication, distributed Redis rate limiting, tenant and token isolation, Kafka event delivery, semantic caching, ML anomaly detection, Neo4j graph intelligence, GraphRAG, production observability and deployment. These are roadmap items, not current API capabilities.
 
----
+## Architecture
 
-## 3. Key Features
+### Implemented request flow
 
-### Implemented
-
-- FastAPI-based API gateway.
-- API key authentication.
-- Request tracking using unique request IDs.
-- Request logging.
-- Basic rate limiting.
-- Health monitoring endpoint.
-- Test endpoints for normal and expensive operations.
-- Initial load-testing setup using k6.
-
-### In Development
-
-- Improved API gateway architecture.
-- Automated request metrics collection.
-- Structured security event tracking.
-- Benchmarking and performance evaluation.
-
-### Planned
-
-- Redis-backed atomic sliding-window rate limiter.
-- Multi-tenant organization management.
-- Per-tenant API quotas and usage limits.
-- Concurrency control.
-- Machine learning-based anomaly detection.
-- Neo4j-based entity relationship analysis.
-- GraphRAG-powered security investigation.
-- Context-aware security explanations.
-- AI security analytics dashboard.
-
----
-
-## 4. System Architecture
-
-SentinelGraph follows a modular architecture designed to separate request handling, security enforcement, traffic analysis, and intelligence generation.
-
-### High-Level Architecture
-
-```text
-                 CLIENT APPLICATIONS
-                         |
-                         v
-              +----------------------+
-              |   SENTINELGRAPH      |
-              |    API GATEWAY       |
-              +----------------------+
-                         |
-                         v
-              +----------------------+
-              | API KEY AUTHENTICATION|
-              +----------------------+
-                         |
-                         v
-              +----------------------+
-              | REQUEST TRACKING     |
-              | REQUEST VALIDATION   |
-              +----------------------+
-                         |
-                         v
-              +----------------------+
-              | RATE LIMITING        |
-              | QUOTA ENFORCEMENT    |
-              +----------------------+
-                         |
-                         v
-              +----------------------+
-              | API ROUTING          |
-              +----------------------+
-                         |
-             +-----------+-----------+
-             |                       |
-             v                       v
-      NORMAL ENDPOINTS        EXPENSIVE ENDPOINTS
-             |                       |
-             +-----------+-----------+
-                         |
-                         v
-              +----------------------+
-              | LOGGING & METRICS    |
-              +----------------------+
-                         |
-                         v
-              +----------------------+
-              | TRAFFIC INTELLIGENCE |
-              | ML ANOMALY DETECTION |
-              +----------------------+
-                         |
-                         v
-              +----------------------+
-              | GRAPH RELATIONSHIPS  |
-              |       NEO4J          |
-              +----------------------+
-                         |
-                         v
-              +----------------------+
-              | GRAPHRAG INTELLIGENCE|
-              +----------------------+
-                         |
-                         v
-              +----------------------+
-              | SECURITY INSIGHTS    |
-              +----------------------+
+```mermaid
+flowchart LR
+    C[Client / Locust] --> U[Uvicorn workers]
+    U --> F[FastAPI application]
+    F --> M[Request logging middleware]
+    M --> H[GET /health]
+    M --> S[POST /api/search]
+    M --> E[POST /api/expensive]
+    H --> R[HTTP response]
+    S --> R
+    E --> R
+    M -. request telemetry .-> L[Application logs]
 ```
 
-*Note: The architecture illustrates the intended system. Components not yet implemented are part of the development roadmap.*
+### Target architecture — planned
 
-### Architecture Components
+```mermaid
+flowchart TD
+    C[AI application / tenant] --> G[API gateway]
+    G --> A[Authentication and tenant context]
+    A --> Q[Admission control and token budgets]
+    Q <--> R[(Redis)]
+    Q --> K[Semantic cache and AI routing]
+    K --> P[AI provider]
+    K --> O[Response]
+    P --> O
+    G -. security events .-> B[Kafka]
+    B --> D[ML threat detection]
+    B --> N[(Neo4j security graph)]
+    D --> N
+    N --> I[GraphRAG investigation]
+    I --> X[Evidence-backed findings]
+```
 
-| Component | Responsibility |
-|---|---|
-| FastAPI Gateway | Handles incoming API requests |
-| Authentication | Validates API credentials |
-| Request Tracking | Assigns and tracks request IDs |
-| Rate Limiter | Controls request frequency |
-| Redis | Planned distributed rate-limit storage |
-| ML Engine | Planned anomaly detection |
-| Neo4j | Planned relationship analysis |
-| GraphRAG | Planned contextual security explanations |
+The target diagram is conceptual; the gateway does not yet connect to the external services shown. See the [architecture overview](docs/architecture/architecture.md), [architecture diagram](docs/architecture/architecture-diagram.md) and [architecture decisions](docs/decisions/).
 
----
+## Technology stack
 
-## 5. Technology Stack
-
-| Technology | Purpose | Status |
+| Layer | Implemented | Planned |
 |---|---|---|
-| Python | Core development language | Implemented |
-| FastAPI | Backend API framework | Implemented |
-| Uvicorn | ASGI application server | Used for development |
-| Pydantic | Request validation and schemas | Used by FastAPI |
-| Redis | Distributed rate limiting | Planned |
-| PostgreSQL | Persistent relational storage | Under consideration |
-| Neo4j | Graph relationship storage | Planned |
-| Scikit-learn | Machine learning | Planned |
-| PyTorch | Advanced ML experimentation | Planned |
-| LangChain / LlamaIndex | RAG orchestration | Under evaluation |
-| Docker | Containerization | Planned |
-| k6 | Load testing | Initial setup |
-| Git & GitHub | Version control | Used |
+| API runtime | Python 3.14, FastAPI, Uvicorn, Pydantic | AI provider adapters |
+| Traffic and tenant protection | Simulated workloads and request telemetry | Redis, atomic rate limiting, quotas |
+| Event processing | Application logs | Kafka and resilient consumers |
+| Intelligence | — | Semantic cache, ML detection, Neo4j, GraphRAG |
+| Engineering | Docker, Docker Compose, GitHub Actions | Production deployment and observability |
+| Quality and performance | pytest, pytest-cov, Ruff, Locust, psutil | Feature-specific security and quality evaluations |
 
----
-
-## 6. Project Structure
-
-The project follows a modular backend structure.
-
-```text
-sentinelgraph/
-│
-├── app/
-│   ├── main.py
-│   │
-│   ├── api/
-│   │   └── routes/
-│   │       ├── health.py
-│   │       └── expensive.py
-│   │
-│   ├── core/
-│   │
-│   ├── middleware/
-│   │
-│   └── services/
-│
-├── tests/
-│
-├── docs/
-│
-├── scripts/
-│
-├── benchmarks/
-│
-├── requirements.txt
-│
-├── README.md
-│
-└── .gitignore
-```
-
-*The directory structure will evolve as additional modules are implemented.*
-
----
-
-## 7. Installation and Setup
+## Quick start
 
 ### Prerequisites
 
-- Python 3.12+
-- Git
-- Windows, Linux, or macOS
-- VS Code or another code editor
+- Git and Python 3.14 (use the version in CI for clean-environment validation).
+- Docker Desktop with Linux containers and Docker Compose for container workflows and benchmarks.
+- PowerShell for the Windows examples below.
 
-### Step 1: Clone the repository
+See [development setup](docs/development/setup.md) for the repository's detailed setup requirements and [benchmark environment](benchmarks/environment.md) for the recorded test machine.
 
-```bash
-git clone https://github.com/YOUR_USERNAME/SentinelGraph.git
-
-cd SentinelGraph
-```
-
-### Step 2: Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-### Step 3: Activate the environment
-
-Windows:
+### Run locally
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+git clone https://github.com/DevanshGupta7/sentinelgraph.git
+cd sentinelgraph
+# During Phase 0 closure, use the foundation branch until merged:
+git switch starting
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+Copy-Item .env.example .env
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-If PowerShell blocks activation, use:
+Use `main` once the foundation is merged. Do not overwrite an existing `.env`; the copy command above assumes a fresh checkout. Never commit real secrets. `--reload` is for development, not benchmarks.
 
-```cmd
-venv\Scripts\activate.bat
+- API: http://127.0.0.1:8000
+- Interactive OpenAPI docs: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
+
+### Run with Docker
+
+```powershell
+docker compose -f docker-compose.yml up --build -d
+docker compose -f docker-compose.yml ps
+Invoke-RestMethod http://localhost:8000/health
 ```
 
-### Step 4: Install dependencies
+Stop the development environment when finished:
 
-```bash
-python -m pip install -r requirements.txt
+```powershell
+docker compose -f docker-compose.yml down
 ```
 
-### Step 5: Start the application
+### Configuration
 
-```bash
-python -m uvicorn app.main:app --reload
-```
+Use `.env.example` as the source of supported settings. Application configuration is centralized in `app/core/config.py`. The development Compose file and benchmark Compose file serve different purposes; do not use the development reload server for controlled performance measurements.
 
-### Step 6: Access the application
+## API reference
 
-| Resource | URL |
-|---|---|
-| Base API | http://127.0.0.1:8000 |
-| Swagger UI | http://127.0.0.1:8000/docs |
-| ReDoc | http://127.0.0.1:8000/redoc |
-| Health Check | http://127.0.0.1:8000/health |
-
-*The installation instructions assume the current development configuration. Production deployment instructions will be added as the infrastructure matures.*
-
----
-
-## 8. API Documentation
-
-SentinelGraph currently exposes the following development endpoints.
-
-| Method | Endpoint | Description |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/health` | Checks application health |
-| GET | `/api/search` | Search-related test endpoint |
-| GET | `/api/expensive` | Simulates an expensive operation |
+| GET | `/health` | Basic application health |
+| POST | `/api/search` | Simulated lightweight search request |
+| POST | `/api/expensive` | Simulated three-second blocking operation |
 
-### Health Check
+Example requests (PowerShell):
 
-```http
-GET /health
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+
+$body = @{ query = 'test' } | ConvertTo-Json
+Invoke-RestMethod -Method Post `
+    -Uri http://127.0.0.1:8000/api/search `
+    -ContentType 'application/json' -Body $body
+
+Invoke-RestMethod -Method Post `
+    -Uri http://127.0.0.1:8000/api/expensive `
+    -ContentType 'application/json' -Body $body
 ```
 
-Checks whether the application is running.
+The search endpoint does not perform real retrieval or LLM inference. The health endpoint is not a distributed dependency-readiness check. See the [API contract](docs/api/api-contract.md) and running OpenAPI schema for request and response details.
 
-### Search Endpoint
+## Verified performance baseline
 
-```http
-GET /api/search
+**Benchmark source:** `31c81dc3f8260114dc5ecf8419cecdee6be15e0e` · **Evidence accepted:** 2026-12-06 · **Environment:** `SG-LOCAL-WIN-001`
+
+| Metric | Observed result |
+|---|---:|
+| Controlled configurations | 8 |
+| Valid repetitions | 24/24 |
+| Virtual users per repetition | 100 |
+| Measurement-window requests | 506,786 |
+| Total recorded requests, all phases | 606,321 |
+| Recorded request failures | 0 |
+| Formal measurement duration | 72 minutes |
+
+### Benchmark matrix
+
+| ID | Workload | Workers | Median RPS | Median P95 (ms) | Median P99 (ms) |
+|---|---|---:|---:|---:|---:|
+| B01 | Health | 1 | 330.953 | 2.281 | 3.145 |
+| B02 | Search | 1 | 330.431 | 3.812 | 5.265 |
+| B03 | Expensive | 1 | 13.333 | 7828.981 | 7882.271 |
+| B04 | Expensive | 2 | 26.011 | 4488.350 | 4567.199 |
+| B05 | Expensive | 4 | 30.255 | 3008.798 | 3010.239 |
+| B06 | Expensive | 8 | 30.272 | 3008.357 | 3009.593 |
+| B07 | Mixed | 1 | 66.844 | 3849.471 | 4119.588 |
+| B08 | Mixed | 4 | 109.527 | 3003.808 | 3005.627 |
+
+All 24 repetitions recorded zero failures. Latency percentiles in this table are medians of run-level percentiles, not pooled percentiles. RPS means completed requests per second during the measurement window.
+
+### Measured engineering improvements
+
+| Comparison | Before | After | Observed change |
+|---|---:|---:|---:|
+| Blocking throughput, 1 → 4 workers | 13.333 RPS | 30.255 RPS | +126.92% |
+| Blocking P99, 1 → 4 workers | 7882.271 ms | 3010.239 ms | −61.81% |
+| Gateway memory, 8 → 4 workers | 396.80 MiB | 227.90 MiB | −42.57% |
+| Mixed throughput, 1 → 4 workers | 66.844 RPS | 109.527 RPS | +63.85% |
+| Mixed search endpoint P99, 1 → 4 workers | 1363.791 ms | 6.491 ms | −99.52% |
+
+Memory values are medians of per-run sampled peaks. Four workers retained approximately 99.95% of eight-worker throughput for the tested blocking workload while reducing sampled memory consumption. This supports choosing four workers among the tested configurations for that workload, not a universal production worker count.
+
+### Experimental design and interpretation
+
+The benchmark uses 100 closed-loop virtual users, a spawn rate of 10 users/s, 30 seconds of warm-up after spawning, 180 seconds of measurement, three repetitions and a configured 60-second cooldown. Gateway limits are 8 CPUs / 3 GiB and Locust limits are 4 CPUs / 2 GiB. Runs use fresh containers on a local Docker environment with recorded AC power and Turbo mode. The eight suites share the recorded Git revision, dependency inventory hash and Locust image identity; gateway image IDs differ across suites.
+
+The one-worker blocking throughput is consistent with a thread-pool capacity bottleneck; direct thread occupancy was not measured. Four and eight workers approach the demand limit of this particular closed-loop workload. The mixed test illustrates contention between lightweight and blocking operations, not proven multi-tenant isolation.
+
+These results characterize local simulated workloads. They do not establish maximum production capacity, real AI inference latency, business cost savings or distributed replica scaling. Zero observed failures is not a guarantee of future reliability.
+
+### Evidence
+
+- [Consolidated baseline CSV](benchmarks/baseline/phase-0-baseline.csv)
+- [Detailed suite verification](benchmarks/baseline/phase-0-verification.txt)
+- [Performance analysis and limitations](benchmarks/reports/phase-0-performance-report.md)
+- [Methodology](benchmarks/methodology.md) · [Environment](benchmarks/environment.md) · [Workloads](benchmarks/workloads.md)
+
+## Reproduce the benchmarks
+
+Start Docker Desktop, activate the development virtual environment and run from a clean committed Git working tree. Stop unrelated development/benchmark services. Execute suites sequentially; do not rebuild the shared benchmark image concurrently. Use the original source revision in a separate clean checkout if exact Phase 0 source reproduction is required.
+
+### Functional smoke trial
+
+```powershell
+python scripts/run_benchmark.py --scenario expensive --workers 1 --users 5 --spawn-rate 1 --warmup 5 --duration 20 --repetitions 1 --cooldown 0 --smoke
 ```
 
-Used to test request handling and gateway behavior.
+### Controlled trial
 
-### Expensive Endpoint
-
-```http
-GET /api/expensive
+```powershell
+python scripts/run_benchmark.py `
+    --scenario expensive `
+    --workers 4 `
+    --users 100 `
+    --spawn-rate 10 `
+    --warmup 30 `
+    --duration 180 `
+    --repetitions 3 `
+    --cooldown 60 `
+    --environment-id SG-LOCAL-WIN-001 `
+    --power-mode Turbo `
+    --power-source ac
 ```
 
-Simulates a resource-intensive operation with an approximately three-second execution delay.
+Use the actual environment identifier, power mode and power source; the example reproduces the recorded configuration only when those conditions match. Shortened trials require `--smoke` and are not formal baselines. Repeat using the workload/worker combinations in the matrix for full characterization.
 
-This endpoint helps evaluate the behavior of the gateway under concurrent requests and expensive API workloads.
+The host runner orchestrates isolated gateway and Locust containers, records request completions and resource samples, aggregates valid repetitions and cleans up suite resources. Original results are written under ignored `artifacts/benchmarks/`; keep a private backup. The tracked `benchmarks/` directory contains curated evidence and methodology. See [runner documentation](benchmarks/runner.md) for commands, artifact schema and measurement rules.
 
-For exact request parameters, authentication requirements, and response schemas, refer to the automatically generated Swagger documentation.
+## Testing and quality
 
----
+Run from the repository root with development dependencies installed:
 
-## 9. Usage Examples
-
-### Start the application
-
-```bash
-python -m uvicorn app.main:app --reload
+```powershell
+python -m pip check
+python -m ruff check .
+python -m ruff format --check .
+python -m pytest -v --strict-markers --strict-config
+python -m pytest --cov --cov-config=pyproject.toml --cov-report=term-missing --cov-report=xml --cov-report=html
+docker compose -f docker-compose.yml config --quiet
+docker compose -f compose.benchmark.yml config --quiet
+git diff --check
 ```
 
-### Test application health
+Tests are separated into unit, integration and middleware suites. Coverage configuration lives in `pyproject.toml`, with a configured 90% threshold (subject to the checked-out configuration). The [CI workflow](.github/workflows/ci.yml) and [CI validation guide](docs/quality/ci-validation.md) describe automated checks. The badge above links to live workflow status, not a claim that the pending release has passed. Record final test counts, coverage and CI outcomes in the [Phase 0 acceptance checklist](docs/quality/phase-0-acceptance.md).
 
-```bash
-curl http://127.0.0.1:8000/health
+## Business and engineering KPIs
+
+Future features are evaluated using explicit comparators, fixed workloads, quality gates and reproducible evidence. The following are proposed targets, **not achieved results or production SLAs**.
+
+| KPI | Proposed target | Evaluation |
+|---|---|---|
+| Inference calls avoided | ≥30%, with ≥95% accepted cached answers | Same labeled query replay, cache disabled vs enabled |
+| Net inference cost | ≥20% lower modeled cost per accepted answer | Provider, embedding and cache costs together |
+| Distributed throughput | ≥500 admitted RPS at P99 ≤50 ms, provisional | Documented replica count, resources and workload; report 429s separately |
+| Tenant/token isolation | Zero cross-tenant exposures or quota overshoots in defined tests | Reference ledger and concurrent policy cases |
+| Threat detection | Recall ≥90%, FPR ≤5% | Held-out labeled benign and attack traffic |
+| Security investigation | ≥30% lower median time, ≥90% correct findings and no accuracy regression | Same labeled cases against keyword/vector comparator |
+
+The complete [KPI specification](docs/kpis.md) defines additional targets, denominators, failure handling and evaluation rules. No target becomes an achievement until evidence is collected.
+
+## Development roadmap
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Engineering foundation, CI, Docker and reproducible benchmarks | Baseline accepted; release closure pending |
+| 1 | Core gateway, API-key authentication and request admission | Next |
+| 2 | Redis-backed distributed traffic protection | Planned |
+| 3 | Multi-tenancy and token quotas | Planned |
+| 4 | Kafka event pipeline and resilience | Planned |
+| 5 | Semantic caching and inference efficiency | Planned |
+| 6 | ML-powered threat detection | Planned |
+| 7 | Neo4j graph intelligence and GraphRAG | Planned |
+| 8 | Security hardening | Planned |
+| 9 | Observability and performance | Planned |
+| 10 | Production deployment | Planned |
+
+Each phase should deliver working functionality, relevant tests, acceptance criteria and measured results where applicable. Development proceeds incrementally rather than introducing unused infrastructure upfront.
+
+## Repository structure
+
+Abbreviated tree, including the Phase 0 closure documentation:
+
+```text
+sentinelgraph/
+├── .github/workflows/ci.yml
+├── app/
+│   ├── api/routes/               # Health, search and blocking endpoints
+│   ├── core/                     # Configuration and logging
+│   ├── middleware/               # Request telemetry
+│   ├── models/                   # Request schemas
+│   ├── services/                 # Business logic package
+│   ├── utils/                    # Shared utilities package
+│   └── main.py                   # Application factory and entry point
+├── benchmarks/
+│   ├── baseline/                 # Controlled baseline and verification
+│   ├── environments/             # Environment inventories
+│   ├── reports/                  # Performance analysis
+│   ├── results/historical/       # Earlier exploratory k6 evidence
+│   ├── methodology.md
+│   ├── environment.md
+│   ├── workloads.md
+│   └── runner.md
+├── docs/
+│   ├── api/
+│   ├── architecture/
+│   ├── decisions/                # Architecture Decision Records
+│   ├── development/
+│   ├── quality/
+│   └── kpis.md
+├── load_tests/
+│   ├── scenarios/
+│   ├── locustfile.py
+│   └── benchmark_worker.py
+├── scripts/
+│   ├── monitor.py
+│   └── run_benchmark.py
+├── tests/
+│   ├── integration/
+│   ├── middleware/
+│   ├── unit/
+│   └── conftest.py
+├── .env.example
+├── Dockerfile
+├── docker-compose.yml
+├── compose.benchmark.yml
+├── pyproject.toml
+├── pytest.ini
+├── requirements.txt
+├── requirements-dev.txt
+├── CONTRIBUTING.md
+└── README.md
 ```
 
-### Test the search endpoint
+Generated `artifacts/`, local `.env`, caches, logs and virtual environments are excluded from the tree and should remain untracked. The root `todo` file and benchmark package initializers are omitted from this abbreviated view; their removal is optional and subject to review during closure.
 
-```bash
-curl http://127.0.0.1:8000/api/search
-```
+## Documentation
 
-### Test the expensive endpoint
-
-```bash
-curl http://127.0.0.1:8000/api/expensive
-```
-
-### Load Testing with k6
-
-SentinelGraph uses k6 to simulate concurrent API traffic.
-
-Example command:
-
-```bash
-k6 run scripts/load_test.js
-```
-
-The initial benchmark configuration includes:
-
-- 20 virtual users.
-- 2-second ramp-up.
-- Single application worker.
-
-The benchmark setup will evolve to cover higher concurrency, sustained traffic, and resource-intensive workloads.
-
----
-
-## 10. Security Design
-
-Security is a central part of SentinelGraph.
-
-The system is being designed around multiple layers of protection.
-
-### 10.1 API Key Authentication
-
-API keys provide an initial authentication mechanism for accessing protected gateway endpoints.
-
-### 10.2 Request Tracking
-
-Each incoming request receives a unique request identifier to support:
-
-- Request tracing.
-- Debugging.
-- Log correlation.
-- Security investigation.
-
-### 10.3 Rate Limiting
-
-Rate limiting prevents clients from making excessive requests within a configured time window.
-
-The initial implementation uses basic rate limiting.
-
-A future Redis-backed implementation will support atomic distributed rate limiting across multiple application workers and instances.
-
-### 10.4 Usage Quotas
-
-Planned tenant-level quotas will help organizations control API consumption and infrastructure costs.
-
-### 10.5 Anomaly Detection
-
-The planned machine learning engine will analyze traffic patterns to identify potentially suspicious behavior.
-
-### 10.6 Graph-Based Security Analysis
-
-Neo4j will be used to represent relationships between entities such as:
-
-- IP addresses.
-- User accounts.
-- API keys.
-- Devices.
-- Organizations.
-
-This will help investigate suspicious relationships that may not be apparent from individual requests.
-
----
-
-## 11. Benchmarking and Performance Evaluation
-
-SentinelGraph will be evaluated using measurable engineering and business metrics.
-
-The objective is to demonstrate actual performance and security improvements through reproducible experiments rather than unsupported claims.
-
-### Technical KPIs
-
-| Metric | Measurement |
+| Area | Reference |
 |---|---|
-| Requests per second | Gateway throughput |
-| Average latency | Mean request processing time |
-| P95 latency | 95th percentile response time |
-| P99 latency | 99th percentile response time |
-| Error rate | Failed requests / total requests |
-| CPU utilization | Application CPU consumption |
-| Memory utilization | Application RAM consumption |
-| Rate-limit accuracy | Correctly enforced requests |
-| Concurrent requests | Supported simultaneous workload |
+| Developer onboarding | [Setup](docs/development/setup.md) |
+| Application interface | [API contract](docs/api/api-contract.md) |
+| System design | [Architecture](docs/architecture/architecture.md) · [Diagram](docs/architecture/architecture-diagram.md) |
+| Design rationale | [ADR directory](docs/decisions/) |
+| Engineering standards | [Contribution guide](CONTRIBUTING.md) · [CI validation](docs/quality/ci-validation.md) |
+| Benchmarks | [Benchmark index](benchmarks/README.md) · [Performance report](benchmarks/reports/phase-0-performance-report.md) |
+| Business evaluation | [KPI specification](docs/kpis.md) |
+| Release criteria | [Phase 0 acceptance](docs/quality/phase-0-acceptance.md) |
 
-### Business KPIs
+## Security and limitations
 
-| KPI | Business Relevance |
-|---|---|
-| Unauthorized requests blocked | Security effectiveness |
-| Excessive API usage prevented | Resource protection |
-| Suspicious activity detected | Threat visibility |
-| API consumption per tenant | Cost accountability |
-| Investigation time | Security operations efficiency |
+Phase 0 is a development foundation, not a production security boundary. Do not expose the simulated API publicly or use it to process confidential tenant data. Authentication, rate limiting, tenant isolation and production hardening are not yet implemented.
 
-### Benchmarking Methodology
+Keep secrets out of Git, review logs and curated evidence before sharing, and use synthetic benchmark payloads. The benchmark runs on a single local machine, with closed-loop load, simulated endpoints, approximate resource sampling and a summary-level evidence audit. Different gateway image IDs and execution-order effects are documented in the performance report. Response-body correctness is not evaluated by the current load scenarios.
 
-Performance will be measured across multiple configurations:
+## Contributing
 
-1. Baseline API without additional gateway enforcement.
-2. Gateway with authentication and request tracking.
-3. Gateway with distributed rate limiting.
-4. Gateway with anomaly detection.
-5. Complete system with graph-based security intelligence.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branching conventions, Conventional Commits, testing standards and pull-request workflow. Keep changes focused, add tests for new behavior, and report measured performance with the relevant workload and source revision. Do not commit secrets or raw generated artifacts.
 
-Each experiment will record:
+## License
 
-- Test configuration.
-- Virtual user count.
-- Test duration.
-- Requests per second.
-- Latency percentiles.
-- Error rate.
-- CPU and memory usage.
-
-Results will be documented in the `benchmarks/` directory.
-
-**No performance improvement percentages will be claimed without reproducible benchmark evidence.**
-
----
-
-## 12. Development Roadmap
-
-SentinelGraph is being developed in the following stages.
-
-### Stage 1 — API Security Gateway
-
-- FastAPI gateway.
-- API key authentication.
-- Request tracking.
-- Basic rate limiting.
-- Request logging.
-
-### Stage 2 — Distributed Rate Limiting and Multi-Tenancy
-
-- Redis integration.
-- Atomic sliding-window rate limiter.
-- Tenant-specific API keys.
-- Usage quotas.
-- Concurrency control.
-- Distributed rate limiting.
-- k6 performance testing.
-
-### Stage 3 — Machine Learning-Based Anomaly Detection
-
-- Traffic dataset generation.
-- Feature engineering.
-- Behavioral analysis.
-- Anomaly detection model.
-- Suspicious traffic classification.
-- Model evaluation.
-
-### Stage 4 — Graph-Based Security Intelligence
-
-- Neo4j integration.
-- IP-to-account relationships.
-- Account-to-API-key relationships.
-- Device relationship tracking.
-- Suspicious entity discovery.
-- Graph-based threat analysis.
-
-### Stage 5 — GraphRAG Security Intelligence
-
-- Graph-based retrieval.
-- Contextual security investigation.
-- Retrieval-Augmented Generation.
-- Explainable security insights.
-- Grounded responses with supporting evidence.
-- Security investigation interface.
-
-### Long-Term Vision
-
-Evolve SentinelGraph into a scalable, multi-tenant AI security infrastructure platform capable of protecting AI-powered applications through intelligent traffic monitoring, behavioral analysis, and contextual threat intelligence.
-
----
-
-## 13. Contribution
-
-SentinelGraph is currently an actively developed engineering project.
-
-Potential contributions include:
-
-- API security improvements.
-- Performance optimization.
-- Distributed systems architecture.
-- Machine learning-based threat detection.
-- Graph database integrations.
-- AI security research.
-
-For major changes, open an issue before submitting a pull request.
-
----
-
-## 14. License
-
-This project is intended to be released under the MIT License.
-
-A `LICENSE` file should be added to the repository before describing the project as officially MIT-licensed.
-
----
+The intended license is MIT, subject to the maintainer adding a `LICENSE` file. No open-source license is currently asserted by this README. See the repository for the definitive licensing terms once published.
 
 ## Author
 
-**Devansh Gupta**
+**[Devansh Gupta](https://github.com/DevanshGupta7)**
 
 B.Tech Computer Science and Engineering — AI/ML
 
-Interested in Artificial Intelligence, Backend Engineering, Distributed Systems, and AI Infrastructure.
+Interests: AI infrastructure, backend engineering, distributed systems and applied machine learning.
 
 ---
 
 <p align="center">
-  <b>SentinelGraph</b><br/>
-  Intelligent Security Infrastructure for the AI Era.
+  <strong>SentinelGraph</strong><br>
+  Intelligent security infrastructure for the AI era.
 </p>

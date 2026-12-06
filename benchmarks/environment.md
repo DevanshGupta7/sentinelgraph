@@ -143,11 +143,15 @@ Host-based and container-based execution are separate benchmark configurations u
 | Target virtual users and spawn rate | Scenario-specific |
 | Run duration and measurement window | Recorded per run |
 
-The modular workload source and Docker class discovery were verified on 2026-12-04. ExpensiveUser recorded 43 requests and zero failures in the supplied smoke-test CSV. Runtime evidence for the other three scenarios has not been supplied. Historical k6 workloads must not be assumed to match current Locust workloads.
+The modular workload source and Docker class discovery were verified on 2026-12-04. Initial smoke-test observations are retained as historical functional verification evidence.
+
+All four workload scenarios—HealthUser, SearchUser, ExpensiveUser and MixedUser—were subsequently validated through the controlled G4 benchmark matrix executed on 2026-12-05 and accepted on 2026-12-06.
+
+The formal execution record and verified performance evidence are documented in Section 15. Historical k6 workloads must not be assumed to match current Locust workloads.
 
 Hybrid smoke testing and fully containerized controlled benchmarking are distinct execution topologies. Both share physical host resources.
 
-## 8. Resource Monitoring
+## 8. Resource Monitoring — Standalone Historical Utility
 
 | Parameter | Current configuration |
 |---|---|
@@ -166,7 +170,7 @@ Hybrid smoke testing and fully containerized controlled benchmarking are distinc
 | GPU monitoring | Not implemented |
 | Thermal monitoring | Not implemented |
 
-### Current CSV Schema
+### Standalone Monitor CSV Schema
 
 | Column | Meaning |
 |---|---|
@@ -189,7 +193,11 @@ Hybrid smoke testing and fully containerized controlled benchmarking are distinc
 
 Existing historical measurements will be preserved without retroactively changing their raw values or schema.
 
-Monitoring improvements will be introduced before new controlled benchmark runs where required.
+The standalone monitoring utility is retained for manual and historical measurements.
+
+Automated host, gateway-container and Locust-container resource monitoring has subsequently been implemented in `scripts/run_benchmark.py` and validated through the controlled G4 benchmark matrix.
+
+The formal resource-monitoring configuration is documented in [runner.md](runner.md) and Section 15.4 of this document.
 
 ## 9. Container Environment
 
@@ -278,9 +286,13 @@ CPU limits represent CPU-time quotas rather than dedicated physical cores. Memor
 
 The existing `/health` endpoint and Compose health checks provide basic application availability verification. They do not independently establish that every worker is ready, that the application is operating at its maximum capacity, or that performance targets have been met.
 
-**Verification status:** G3.3.4 inspection output confirms the configured worker counts, observed worker processes, gateway health, CPU quota of 8 CPUs (8000000000 NanoCPUs), and memory limit of 3 GiB (3221225472 bytes) for the 1-, 2-, and 4-worker configurations. Internal health probes returned healthy responses for these configurations. The 8-worker container reached a healthy state, but its complete inspection and final verification summary have not been supplied. Locust limits of 4 CPUs and 2 GiB are configured values; effective container limits have not been independently verified in the supplied output. Compose defaults are documented as supplied and should be checked against the resolved Compose configuration.
+**Verification status:** Initial G3.3–G3.4 inspection evidence established the configurable worker and resource-limit infrastructure. Subsequent controlled G4 execution recorded all four worker configurations (1, 2, 4 and 8), with consistent gateway limits of 8 CPUs (8000000000 NanoCPUs) and 3 GiB (3221225472 bytes), and Locust limits of 4 CPUs (4000000000 NanoCPUs) and 2 GiB (2147483648 bytes).
 
-These observations are configuration and startup verification evidence, not controlled worker-scaling measurements. Record the effective worker count and resource limits for each formal benchmark run.
+All eight controlled benchmark configurations completed three valid repetitions without observed request failures.
+
+The formal benchmark results and execution conditions were accepted on 2026-12-06 and are documented in Section 15.
+
+The initial inspection observations constitute configuration and startup verification evidence, not controlled worker-scaling measurements. Record the effective worker count and resource limits for each formal benchmark run.
 
 ### 9.4 — Benchmark Reproducibility and Measurement Controls
 
@@ -294,7 +306,11 @@ The following configuration and measurement controls must be established and rec
 - Warm-up, measurement and cooldown window definitions.
 - Final statistics collection and consistency verification.
 
-Worker and resource configuration is documented in Section 9.3. Remaining verification and measurement controls will be finalized during subsequent Task 3 subtasks.
+Worker and resource configuration is documented in Section 9.3.
+
+Automated execution, resource monitoring, controlled measurement windows, artifact validation and statistical aggregation have been implemented through `scripts/run_benchmark.py` and `load_tests/benchmark_worker.py`.
+
+These controls were exercised during the accepted G4 benchmark matrix. Detailed execution procedures are documented in [runner.md](runner.md), and the final execution record is preserved in Section 15.
 
 ### 9.5 — Baseline Validity
 
@@ -327,7 +343,8 @@ The initial benchmark environment has the following limitations:
 - Potential resource contention between application and load-generation processes.
 - Operating system scheduling and background activity.
 - Variable CPU frequency, thermal behavior, and power limits.
-- System-wide rather than application-specific resource monitoring.
+- Host-level and container-level resource monitoring without individual Uvicorn worker-level resource attribution.
+- Sampled rather than continuous resource measurements.
 - Local host or container-network traffic rather than production network conditions.
 - Simulated application workloads rather than actual LLM inference.
 - Local worker scaling rather than distributed replica scaling.
@@ -405,6 +422,7 @@ Create a new environment identifier or record an environment revision when signi
 
 Performance comparisons across different environments must explicitly document relevant differences.
 
+
 ### Environment revision — WSL resource allocation (2026-12-04)
 
 | Parameter | Previous configuration | New configuration |
@@ -415,8 +433,135 @@ Performance comparisons across different environments must explicitly document r
 | WSL processors | 28 logical CPUs reported by Docker | 28 configured (verification pending) |
 | Configured swap | Default | 4 GiB (verification pending) |
 
-This revision records the intended resource allocation change under SG-LOCAL-WIN-001. Preserve the previous environment values for historical smoke-test provenance. Do not attribute the new resource configuration to earlier runs. Record the post-change Docker inventory and verification date before using this revision for controlled benchmarks.
+This revision records the intended resource allocation change under SG-LOCAL-WIN-001. Preserve the previous environment values for historical smoke-test provenance. Do not attribute the new resource configuration to earlier runs.
+
+The G4 benchmark matrix was subsequently executed and accepted under environment ID SG-LOCAL-WIN-001 with explicit per-container CPU and memory limits.
+
+The consolidated verification evidence does not independently establish the post-change effective Docker VM memory capacity or swap allocation. These values remain unverified in this inventory and must be captured separately before making claims about effective WSL resource capacity.
+
+## 15. Phase 0 Controlled Baseline — Execution Record
+
+**Benchmark execution date:** 2026-12-05
+
+**Final verification date:** 2026-12-06
+
+**Environment ID:** SG-LOCAL-WIN-001
+
+**Verification status:** Accepted
+
+The following values describe the actual recorded environment of the accepted G4 benchmark matrix and supplement the earlier reference inventory.
+
+### 15.1 — Recorded Execution Environment
+
+| Parameter | Recorded value |
+|---|---|
+| Benchmark source revision | `31c81dc3f8260114dc5ecf8419cecdee6be15e0e` |
+| Operating system | Windows 11, version 10.0.26300 |
+| Host Python | 3.14.7 |
+| Host psutil | 7.2.2 |
+| Logical CPU count | 28 |
+| System-reported physical memory | 16869548032 bytes |
+| Power source | AC |
+| PredatorSense operating mode | Turbo, as recorded |
+| Execution topology | Fully containerized Docker bridge network |
+| Gateway worker configurations | 1, 2, 4 and 8 |
+| Gateway CPU limit | 8 CPUs |
+| Gateway memory limit | 3 GiB |
+| Locust CPU limit | 4 CPUs |
+| Locust memory limit | 2 GiB |
+| Virtual users | 100 |
+| Spawn rate | 10 users/second |
+| Warm-up duration | 30 seconds |
+| Measurement duration | 180 seconds |
+| Repetitions per configuration | 3 |
+| Configured cooldown | 60 seconds |
+| Smoke mode | Disabled |
+
+The host Python version differs from the original reference inventory recorded on 2026-12-03. The original inventory is preserved for historical reproducibility.
+
+### 15.2 — Benchmark Execution Summary
+
+| Parameter | Verified result |
+|---|---:|
+| Completed benchmark configurations | 8 |
+| Valid repetitions | 24 |
+| Passed repetitions | 24 |
+| Measurement-window requests | 506,786 |
+| Observed request failures | 0 |
+| Observed error rate | 0.00% |
+| Nominal total measurement duration | 72 minutes |
+| Locust CPU warnings | 0 |
+| User execution exceptions | 0 |
+| Remaining benchmark containers at verification | 0 |
+| Remaining benchmark networks at verification | 0 |
+
+The accepted benchmark matrix establishes the formal Phase 0 performance baseline. Historical exploratory measurements and shortened smoke tests are excluded from this baseline.
+
+### 15.3 — Dependency and Image Consistency
+
+All eight accepted benchmark suites recorded matching gateway dependency inventory hashes and the same Locust image identity.
+
+**Gateway dependency inventory SHA-256:**
+
+`B9F69829BE72E26C51813CFB0504BD1D0FC0EA8DAAAA28997C9DFC19C9B26778`
+
+**Recorded Locust image identity:**
+
+`sha256:90fdf5b9632e67bb556d17784095652871be68318c5074731d911d4caaa42cc3`
+
+Gateway image identifiers differ between suites and are preserved in the verification evidence. Matching Git revisions and dependency inventories do not establish byte-for-byte identical images.
+
+The benchmark source revision is intentionally retained even after subsequent documentation changes and milestone release commits.
+
+### 15.4 — Resource Monitoring
+
+The automated benchmark runner collected resource measurements for three distinct scopes:
+
+- Windows host.
+- Gateway container.
+- Locust load-generator container.
+
+Resource sampling was configured with a target interval of approximately one second. Actual collection intervals were approximately two seconds due to Docker statistics collection and processing overhead.
+
+Host and container resource measurements were aligned with the controlled measurement windows. Resource peaks represent sampled observations rather than continuously measured absolute maxima.
+
+The standalone `scripts/monitor.py` utility remains available for historical and manual host monitoring.
+
+### 15.5 — Execution Limitations
+
+The following limitations apply to the accepted Phase 0 baseline:
+
+- All gateway and load-generation containers shared the same physical development laptop.
+- Closed-loop virtual-user workloads do not establish maximum sustainable production throughput.
+- The expensive endpoint represents a simulated blocking operation rather than actual AI inference.
+- Uvicorn worker processes are not independently deployed gateway replicas.
+- Thermal conditions, actual CPU frequency and physical energy consumption were not continuously measured.
+- Gateway image identities differ across benchmark suites despite matching recorded source revisions and dependency inventories.
+- The post-change effective Docker VM memory capacity and swap configuration are not established by the consolidated G4 verification report.
+
+These limitations must accompany performance comparisons and prevent local experimental findings from being misrepresented as production-capacity guarantees.
+
+### 15.6 — Preserved Evidence
+
+- [Phase 0 consolidated baseline](baseline/phase-0-baseline.csv)
+- [Phase 0 verification evidence](baseline/phase-0-verification.txt)
+- [Phase 0 performance report](reports/phase-0-performance-report.md)
+- [Benchmark methodology](methodology.md)
+- [Benchmark runner documentation](runner.md)
+- [Workload definitions](workloads.md)
+
+Detailed request measurements, resource samples and operational logs are retained separately in the ignored `artifacts/benchmarks/` directory.
 
 ---
 
-**Inventory verification status:** Hardware specifications and installed software versions verified on 2026-12-03. Docker runtime inventory, image digest, container dependency versions and workload discovery verified on 2026-12-04 at repository revision `574387c` (abbreviated). The WSL resource allocation revision dated 2026-12-04 is pending post-change verification. Benchmark-specific power, thermal and execution conditions remain subject to individual run verification.
+**Inventory verification status:**
+
+- **2026-12-03:** Hardware specifications and installed Windows development software inventory verified.
+- **2026-12-04:** Docker runtime inventory, image references, container dependency versions and workload discovery verified at repository revision `574387c` (abbreviated).
+- **2026-12-04:** WSL resource allocation changes recorded. Post-change effective Docker VM memory and swap capacity remain unverified in this inventory.
+- **2026-12-05:** Eight controlled benchmark configurations executed, comprising 24 valid independent repetitions.
+- **2026-12-06:** G4 benchmark evidence reviewed and accepted at source revision `31c81dc3f8260114dc5ecf8419cecdee6be15e0e`.
+
+The formal Phase 0 execution environment is documented in Section 15. Historical inventory records are preserved for reproducibility and must not be interpreted as the exact execution configuration of every benchmark.
+
+**Phase 0 controlled baseline status: Accepted.**
