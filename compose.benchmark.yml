@@ -1,0 +1,97 @@
+name: sentinelgraph-benchmark
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: "0.1.0"
+        VCS_REF: "${SG_GIT_REVISION:-unknown}"
+
+    image: sentinelgraph:benchmark
+
+    environment:
+      ENVIRONMENT: benchmark
+      LOG_LEVEL: INFO
+      LOG_FILE: /var/log/sentinelgraph/sentinelgraph.log
+
+    command:
+      - "python"
+      - "-m"
+      - "uvicorn"
+      - "app.main:app"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8000"
+      - "--workers"
+      - "${SG_GATEWAY_WORKERS:-1}"
+
+    cpus: "${SG_GATEWAY_CPUS:-8.0}"
+    mem_limit: "${SG_GATEWAY_MEMORY:-3g}"
+
+    expose:
+      - "8000"
+
+    networks:
+      - benchmark
+
+    restart: "no"
+    stop_grace_period: 30s
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import json, urllib.request;
+          response = urllib.request.urlopen(
+          'http://127.0.0.1:8000/health', timeout=3);
+          data = json.load(response);
+          raise SystemExit(
+          0 if data.get('status') == 'healthy' else 1)
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  locust:
+    image: locustio/locust:2.47.0@sha256:90fdf5b9632e67bb556d17784095652871be68318c5074731d911d4caaa42cc3
+
+    working_dir: /workspace
+
+    environment:
+      PYTHONPATH: /workspace
+
+    cpus: "${SG_LOCUST_CPUS:-4.0}"
+    mem_limit: "${SG_LOCUST_MEMORY:-2g}"
+
+    volumes:
+      - ./load_tests:/workspace/load_tests:ro
+      - ./artifacts/benchmarks:/workspace/artifacts
+
+    ports:
+      - "127.0.0.1:8089:8089"
+
+    networks:
+      - benchmark
+
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+    restart: "no"
+    stop_grace_period: 30s
+
+    command:
+      - "-f"
+      - "load_tests/locustfile.py"
+      - "--host"
+      - "http://gateway:8000"
+      - "--class-picker"
+
+networks:
+  benchmark:
+    driver: bridge

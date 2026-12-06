@@ -1,0 +1,69 @@
+# SentinelGraph - Python Tooling Configuration
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+indent-width = 4
+
+preview = false
+unsafe-fixes = false
+respect-gitignore = true
+force-exclude = true
+
+extend-exclude = [
+    ".venv",
+    "venv",
+    "artifacts",
+    "htmlcov",
+    "build",
+    "dist",
+]
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+    "B",
+    "SIM",
+    "RUF",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+skip-magic-trailing-comma = false
+docstring-code-format = true
+
+[tool.coverage.run]
+
+branch = true
+
+source = ["app"]
+
+relative_files = true
+
+[tool.coverage.report]
+
+fail_under = 90
+
+show_missing = true
+
+precision = 2
+
+skip_empty = true
+
+[tool.coverage.html]
+
+directory = "artifacts/coverage/html"
+title = "SentinelGraph Coverage Report"
+
+[tool.coverage.xml]
+
+output = "artifacts/coverage/coverage.xml"

@@ -1,0 +1,230 @@
+
+name: SentinelGraph CI
+
+on:
+  push:
+    branches:
+      - "**"
+
+  pull_request:
+    branches:
+      - "**"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.14.7"
+  PYTHONUNBUFFERED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  validate:
+    name: Validate SentinelGraph
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      # ====================================================
+      # Repository checkout
+      # ====================================================
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # ====================================================
+      # Python setup and clean environment
+      # ====================================================
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Verify base Python environment
+        run: |
+          python --version
+          python -m pip --version
+
+      - name: Create clean virtual environment
+        run: |
+          python -m venv --clear .venv
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$PWD/.venv" >> "$GITHUB_ENV"
+
+      - name: Verify virtual environment isolation
+        run: |
+          python --version
+          python -m pip --version
+
+          python - <<'PYTHON'
+          import os
+          import sys
+          from pathlib import Path
+
+          expected_venv = Path(os.environ["VIRTUAL_ENV"]).resolve()
+          actual_venv = Path(sys.prefix).resolve()
+
+          assert sys.prefix != sys.base_prefix, (
+              "Python is not running inside a virtual environment"
+          )
+
+          assert actual_venv == expected_venv, (
+              f"Incorrect virtual environment: {actual_venv}"
+          )
+
+          config = {}
+
+          for line in (expected_venv / "pyvenv.cfg").read_text().splitlines():
+              if "=" in line:
+                  key, value = line.split("=", 1)
+                  config[key.strip()] = value.strip()
+
+          assert config.get("include-system-site-packages", "").lower() == "false", (
+              "System site-packages must not be inherited"
+          )
+
+          print(f"Python executable: {sys.executable}")
+          print(f"Virtual environment: {actual_venv}")
+          print("Virtual environment isolation verified")
+          PYTHON
+
+      # ====================================================
+      # Dependency installation and validation
+      # ====================================================
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Verify installed dependencies
+        run: |
+          python -m pip check
+          python -m pip list
+
+      # ====================================================
+      # Static code-quality checks
+      # ====================================================
+
+      - name: Run Ruff linting checks
+        run: |
+          python -m ruff check . --output-format=github
+
+      - name: Run Ruff formatting checks
+        run: |
+          python -m ruff format --check .
+
+      # ====================================================
+      # Application smoke tests
+      # ====================================================
+
+      - name: Application smoke tests
+        run: |
+          python - <<'PYTHON'
+          from fastapi.testclient import TestClient
+
+          from app.main import app
+
+          assert app.title == "SentinelGraph", (
+              "Unexpected application title"
+          )
+
+          print("Application initialized successfully")
+          print(f"Application: {app.title}")
+          print(f"Version: {app.version}")
+
+          with TestClient(app) as client:
+              response = client.get("/health")
+
+              assert response.status_code == 200, (
+                  f"Health check failed: {response.status_code}"
+              )
+
+              print("Health endpoint smoke test passed")
+              print(f"Status code: {response.status_code}")
+          PYTHON
+      
+      # ====================================================
+      # Prepare test and coverage report directories
+      # ====================================================
+
+      - name: Prepare report directories
+        run: |
+          mkdir -p artifacts/test-results
+          mkdir -p artifacts/coverage
+
+      # ====================================================
+      # Execute tests and enforce coverage policy
+      # ====================================================
+
+      - name: Run automated tests with coverage
+        run: |
+          python -m pytest \
+            -v \
+            --strict-markers \
+            --strict-config \
+            --durations=10 \
+            --cov \
+            --cov-config=pyproject.toml \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-report=html \
+            --junitxml=artifacts/test-results/pytest.xml
+
+      # ====================================================
+      # Verify required reports were generated
+      # ====================================================
+      
+      - name: Verify generated reports
+        run: |
+          test -s artifacts/test-results/pytest.xml
+          test -s artifacts/coverage/coverage.xml
+          test -s artifacts/coverage/html/index.html
+
+          echo "All required reports generated successfully"
+      
+      # ====================================================
+      # Preserve automated test results
+      # ====================================================
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-results
+          path: artifacts/test-results/pytest.xml
+          retention-days: 14
+          if-no-files-found: warn
+
+      # ====================================================
+      # Preserve generated coverage reports
+      # ====================================================
+      
+      - name: Upload coverage reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: artifacts/coverage/
+          retention-days: 14
+          if-no-files-found: warn

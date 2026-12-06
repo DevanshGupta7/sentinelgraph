@@ -1,2 +1,425 @@
-# sentinelgraph-phase1
+# SentinelGraph
 
+**Distributed AI Gateway & Security Intelligence**
+
+[![CI workflow](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml)
+![Python 3.14](https://img.shields.io/badge/Python-3.14-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-Gateway-009688)
+![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED)
+![Phase](https://img.shields.io/badge/Phase%200-Closure%20in%20progress-blue)
+
+An engineering-first platform designed to protect AI APIs, control inference expenditure, isolate tenant workloads, and turn security telemetry into actionable, evidence-backed investigations.
+
+> **Development status:** Phase 0 engineering foundation and controlled benchmark baseline are complete. Final release checks and milestone publication are pending. Distributed security, AI caching, threat detection and GraphRAG are planned, not implemented features.
+
+## Contents
+
+- [Problem and objective](#problem-and-objective)
+- [Current capabilities](#current-capabilities)
+- [Architecture](#architecture)
+- [Technology stack](#technology-stack)
+- [Quick start](#quick-start)
+- [API reference](#api-reference)
+- [Verified performance baseline](#verified-performance-baseline)
+- [Reproduce the benchmarks](#reproduce-the-benchmarks)
+- [Testing and quality](#testing-and-quality)
+- [Business and engineering KPIs](#business-and-engineering-kpis)
+- [Development roadmap](#development-roadmap)
+- [Repository structure](#repository-structure)
+- [Documentation](#documentation)
+- [Security and limitations](#security-and-limitations)
+- [Contributing](#contributing)
+- [License](#license)
+- [Author](#author)
+
+## Problem and objective
+
+AI-backed applications face a combination of operational and security challenges:
+
+| Challenge | Intended SentinelGraph response |
+|---|---|
+| Bursty or abusive traffic exhausts shared capacity | Atomic distributed admission control and rate limiting |
+| Unbounded inference requests increase expenditure | Per-tenant token budgets and quota enforcement |
+| Repeated semantically similar requests incur unnecessary provider calls | Quality-gated, tenant-scoped semantic caching |
+| Expensive requests delay lightweight operations | Measured concurrency tuning and workload protection |
+| Coordinated abuse spans accounts, IPs and API keys | Graph-based relationships and ML-assisted detection |
+| Fragmented security events slow investigation | Evidence-backed GraphRAG investigations |
+
+The objective is to build a single gateway and security intelligence platform whose benefits can be evaluated against explicit baselines. Cost reduction, detection accuracy and investigation speed will be measured as the corresponding features are implemented, not assumed from architectural choices.
+
+## Current capabilities
+
+### Implemented in Phase 0
+
+- Modular FastAPI application with separate routes, settings, models and middleware.
+- Centralized environment configuration and request logging with request IDs and durations.
+- Health, simulated lightweight search and simulated blocking-workload endpoints.
+- Containerized development and isolated benchmark environments.
+- Automated unit, integration and middleware tests, Ruff and coverage reporting.
+- GitHub Actions CI and documented contribution workflow.
+- Locust workload scenarios, automated benchmark lifecycle management and host/container resource sampling.
+- Preserved historical experiments and a verified controlled performance baseline.
+
+### Planned functionality
+
+API-key authentication, distributed Redis rate limiting, tenant and token isolation, Kafka event delivery, semantic caching, ML anomaly detection, Neo4j graph intelligence, GraphRAG, production observability and deployment. These are roadmap items, not current API capabilities.
+
+## Architecture
+
+### Implemented request flow
+
+```mermaid
+flowchart LR
+    C[Client / Locust] --> U[Uvicorn workers]
+    U --> F[FastAPI application]
+    F --> M[Request logging middleware]
+    M --> H[GET /health]
+    M --> S[POST /api/search]
+    M --> E[POST /api/expensive]
+    H --> R[HTTP response]
+    S --> R
+    E --> R
+    M -. request telemetry .-> L[Application logs]
+```
+
+### Target architecture — planned
+
+```mermaid
+flowchart TD
+    C[AI application / tenant] --> G[API gateway]
+    G --> A[Authentication and tenant context]
+    A --> Q[Admission control and token budgets]
+    Q <--> R[(Redis)]
+    Q --> K[Semantic cache and AI routing]
+    K --> P[AI provider]
+    K --> O[Response]
+    P --> O
+    G -. security events .-> B[Kafka]
+    B --> D[ML threat detection]
+    B --> N[(Neo4j security graph)]
+    D --> N
+    N --> I[GraphRAG investigation]
+    I --> X[Evidence-backed findings]
+```
+
+The target diagram is conceptual; the gateway does not yet connect to the external services shown. See the [architecture overview](docs/architecture/architecture.md), [architecture diagram](docs/architecture/architecture-diagram.md) and [architecture decisions](docs/decisions/).
+
+## Technology stack
+
+| Layer | Implemented | Planned |
+|---|---|---|
+| API runtime | Python 3.14, FastAPI, Uvicorn, Pydantic | AI provider adapters |
+| Traffic and tenant protection | Simulated workloads and request telemetry | Redis, atomic rate limiting, quotas |
+| Event processing | Application logs | Kafka and resilient consumers |
+| Intelligence | — | Semantic cache, ML detection, Neo4j, GraphRAG |
+| Engineering | Docker, Docker Compose, GitHub Actions | Production deployment and observability |
+| Quality and performance | pytest, pytest-cov, Ruff, Locust, psutil | Feature-specific security and quality evaluations |
+
+## Quick start
+
+### Prerequisites
+
+- Git and Python 3.14 (use the version in CI for clean-environment validation).
+- Docker Desktop with Linux containers and Docker Compose for container workflows and benchmarks.
+- PowerShell for the Windows examples below.
+
+See [development setup](docs/development/setup.md) for the repository's detailed setup requirements and [benchmark environment](benchmarks/environment.md) for the recorded test machine.
+
+### Run locally
+
+```powershell
+git clone https://github.com/DevanshGupta7/sentinelgraph.git
+cd sentinelgraph
+# During Phase 0 closure, use the foundation branch until merged:
+git switch starting
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+Copy-Item .env.example .env
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Use `main` once the foundation is merged. Do not overwrite an existing `.env`; the copy command above assumes a fresh checkout. Never commit real secrets. `--reload` is for development, not benchmarks.
+
+- API: http://127.0.0.1:8000
+- Interactive OpenAPI docs: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
+
+### Run with Docker
+
+```powershell
+docker compose -f docker-compose.yml up --build -d
+docker compose -f docker-compose.yml ps
+Invoke-RestMethod http://localhost:8000/health
+```
+
+Stop the development environment when finished:
+
+```powershell
+docker compose -f docker-compose.yml down
+```
+
+### Configuration
+
+Use `.env.example` as the source of supported settings. Application configuration is centralized in `app/core/config.py`. The development Compose file and benchmark Compose file serve different purposes; do not use the development reload server for controlled performance measurements.
+
+## API reference
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Basic application health |
+| POST | `/api/search` | Simulated lightweight search request |
+| POST | `/api/expensive` | Simulated three-second blocking operation |
+
+Example requests (PowerShell):
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+
+$body = @{ query = 'test' } | ConvertTo-Json
+Invoke-RestMethod -Method Post `
+    -Uri http://127.0.0.1:8000/api/search `
+    -ContentType 'application/json' -Body $body
+
+Invoke-RestMethod -Method Post `
+    -Uri http://127.0.0.1:8000/api/expensive `
+    -ContentType 'application/json' -Body $body
+```
+
+The search endpoint does not perform real retrieval or LLM inference. The health endpoint is not a distributed dependency-readiness check. See the [API contract](docs/api/api-contract.md) and running OpenAPI schema for request and response details.
+
+## Verified performance baseline
+
+**Benchmark source:** `31c81dc3f8260114dc5ecf8419cecdee6be15e0e` · **Evidence accepted:** 2026-12-06 · **Environment:** `SG-LOCAL-WIN-001`
+
+| Metric | Observed result |
+|---|---:|
+| Controlled configurations | 8 |
+| Valid repetitions | 24/24 |
+| Virtual users per repetition | 100 |
+| Measurement-window requests | 506,786 |
+| Total recorded requests, all phases | 606,321 |
+| Recorded request failures | 0 |
+| Formal measurement duration | 72 minutes |
+
+### Benchmark matrix
+
+| ID | Workload | Workers | Median RPS | Median P95 (ms) | Median P99 (ms) |
+|---|---|---:|---:|---:|---:|
+| B01 | Health | 1 | 330.953 | 2.281 | 3.145 |
+| B02 | Search | 1 | 330.431 | 3.812 | 5.265 |
+| B03 | Expensive | 1 | 13.333 | 7828.981 | 7882.271 |
+| B04 | Expensive | 2 | 26.011 | 4488.350 | 4567.199 |
+| B05 | Expensive | 4 | 30.255 | 3008.798 | 3010.239 |
+| B06 | Expensive | 8 | 30.272 | 3008.357 | 3009.593 |
+| B07 | Mixed | 1 | 66.844 | 3849.471 | 4119.588 |
+| B08 | Mixed | 4 | 109.527 | 3003.808 | 3005.627 |
+
+All 24 repetitions recorded zero failures. Latency percentiles in this table are medians of run-level percentiles, not pooled percentiles. RPS means completed requests per second during the measurement window.
+
+### Measured engineering improvements
+
+| Comparison | Before | After | Observed change |
+|---|---:|---:|---:|
+| Blocking throughput, 1 → 4 workers | 13.333 RPS | 30.255 RPS | +126.92% |
+| Blocking P99, 1 → 4 workers | 7882.271 ms | 3010.239 ms | −61.81% |
+| Gateway memory, 8 → 4 workers | 396.80 MiB | 227.90 MiB | −42.57% |
+| Mixed throughput, 1 → 4 workers | 66.844 RPS | 109.527 RPS | +63.85% |
+| Mixed search endpoint P99, 1 → 4 workers | 1363.791 ms | 6.491 ms | −99.52% |
+
+Memory values are medians of per-run sampled peaks. Four workers retained approximately 99.95% of eight-worker throughput for the tested blocking workload while reducing sampled memory consumption. This supports choosing four workers among the tested configurations for that workload, not a universal production worker count.
+
+### Experimental design and interpretation
+
+The benchmark uses 100 closed-loop virtual users, a spawn rate of 10 users/s, 30 seconds of warm-up after spawning, 180 seconds of measurement, three repetitions and a configured 60-second cooldown. Gateway limits are 8 CPUs / 3 GiB and Locust limits are 4 CPUs / 2 GiB. Runs use fresh containers on a local Docker environment with recorded AC power and Turbo mode. The eight suites share the recorded Git revision, dependency inventory hash and Locust image identity; gateway image IDs differ across suites.
+
+The one-worker blocking throughput is consistent with a thread-pool capacity bottleneck; direct thread occupancy was not measured. Four and eight workers approach the demand limit of this particular closed-loop workload. The mixed test illustrates contention between lightweight and blocking operations, not proven multi-tenant isolation.
+
+These results characterize local simulated workloads. They do not establish maximum production capacity, real AI inference latency, business cost savings or distributed replica scaling. Zero observed failures is not a guarantee of future reliability.
+
+### Evidence
+
+- [Consolidated baseline CSV](benchmarks/baseline/phase-0-baseline.csv)
+- [Detailed suite verification](benchmarks/baseline/phase-0-verification.txt)
+- [Performance analysis and limitations](benchmarks/reports/phase-0-performance-report.md)
+- [Methodology](benchmarks/methodology.md) · [Environment](benchmarks/environment.md) · [Workloads](benchmarks/workloads.md)
+
+## Reproduce the benchmarks
+
+Start Docker Desktop, activate the development virtual environment and run from a clean committed Git working tree. Stop unrelated development/benchmark services. Execute suites sequentially; do not rebuild the shared benchmark image concurrently. Use the original source revision in a separate clean checkout if exact Phase 0 source reproduction is required.
+
+### Functional smoke trial
+
+```powershell
+python scripts/run_benchmark.py --scenario expensive --workers 1 --users 5 --spawn-rate 1 --warmup 5 --duration 20 --repetitions 1 --cooldown 0 --smoke
+```
+
+### Controlled trial
+
+```powershell
+python scripts/run_benchmark.py `
+    --scenario expensive `
+    --workers 4 `
+    --users 100 `
+    --spawn-rate 10 `
+    --warmup 30 `
+    --duration 180 `
+    --repetitions 3 `
+    --cooldown 60 `
+    --environment-id SG-LOCAL-WIN-001 `
+    --power-mode Turbo `
+    --power-source ac
+```
+
+Use the actual environment identifier, power mode and power source; the example reproduces the recorded configuration only when those conditions match. Shortened trials require `--smoke` and are not formal baselines. Repeat using the workload/worker combinations in the matrix for full characterization.
+
+The host runner orchestrates isolated gateway and Locust containers, records request completions and resource samples, aggregates valid repetitions and cleans up suite resources. Original results are written under ignored `artifacts/benchmarks/`; keep a private backup. The tracked `benchmarks/` directory contains curated evidence and methodology. See [runner documentation](benchmarks/runner.md) for commands, artifact schema and measurement rules.
+
+## Testing and quality
+
+Run from the repository root with development dependencies installed:
+
+```powershell
+python -m pip check
+python -m ruff check .
+python -m ruff format --check .
+python -m pytest -v --strict-markers --strict-config
+python -m pytest --cov --cov-config=pyproject.toml --cov-report=term-missing --cov-report=xml --cov-report=html
+docker compose -f docker-compose.yml config --quiet
+docker compose -f compose.benchmark.yml config --quiet
+git diff --check
+```
+
+Tests are separated into unit, integration and middleware suites. Coverage configuration lives in `pyproject.toml`, with a configured 90% threshold (subject to the checked-out configuration). The [CI workflow](.github/workflows/ci.yml) and [CI validation guide](docs/quality/ci-validation.md) describe automated checks. The badge above links to live workflow status, not a claim that the pending release has passed. Record final test counts, coverage and CI outcomes in the [Phase 0 acceptance checklist](docs/quality/phase-0-acceptance.md).
+
+## Business and engineering KPIs
+
+Future features are evaluated using explicit comparators, fixed workloads, quality gates and reproducible evidence. The following are proposed targets, **not achieved results or production SLAs**.
+
+| KPI | Proposed target | Evaluation |
+|---|---|---|
+| Inference calls avoided | ≥30%, with ≥95% accepted cached answers | Same labeled query replay, cache disabled vs enabled |
+| Net inference cost | ≥20% lower modeled cost per accepted answer | Provider, embedding and cache costs together |
+| Distributed throughput | ≥500 admitted RPS at P99 ≤50 ms, provisional | Documented replica count, resources and workload; report 429s separately |
+| Tenant/token isolation | Zero cross-tenant exposures or quota overshoots in defined tests | Reference ledger and concurrent policy cases |
+| Threat detection | Recall ≥90%, FPR ≤5% | Held-out labeled benign and attack traffic |
+| Security investigation | ≥30% lower median time, ≥90% correct findings and no accuracy regression | Same labeled cases against keyword/vector comparator |
+
+The complete [KPI specification](docs/kpis.md) defines additional targets, denominators, failure handling and evaluation rules. No target becomes an achievement until evidence is collected.
+
+## Development roadmap
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Engineering foundation, CI, Docker and reproducible benchmarks | Baseline accepted; release closure pending |
+| 1 | Core gateway, API-key authentication and request admission | Next |
+| 2 | Redis-backed distributed traffic protection | Planned |
+| 3 | Multi-tenancy and token quotas | Planned |
+| 4 | Kafka event pipeline and resilience | Planned |
+| 5 | Semantic caching and inference efficiency | Planned |
+| 6 | ML-powered threat detection | Planned |
+| 7 | Neo4j graph intelligence and GraphRAG | Planned |
+| 8 | Security hardening | Planned |
+| 9 | Observability and performance | Planned |
+| 10 | Production deployment | Planned |
+
+Each phase should deliver working functionality, relevant tests, acceptance criteria and measured results where applicable. Development proceeds incrementally rather than introducing unused infrastructure upfront.
+
+## Repository structure
+
+Abbreviated tree, including the Phase 0 closure documentation:
+
+```text
+sentinelgraph/
+├── .github/workflows/ci.yml
+├── app/
+│   ├── api/routes/               # Health, search and blocking endpoints
+│   ├── core/                     # Configuration and logging
+│   ├── middleware/               # Request telemetry
+│   ├── models/                   # Request schemas
+│   ├── services/                 # Business logic package
+│   ├── utils/                    # Shared utilities package
+│   └── main.py                   # Application factory and entry point
+├── benchmarks/
+│   ├── baseline/                 # Controlled baseline and verification
+│   ├── environments/             # Environment inventories
+│   ├── reports/                  # Performance analysis
+│   ├── results/historical/       # Earlier exploratory k6 evidence
+│   ├── methodology.md
+│   ├── environment.md
+│   ├── workloads.md
+│   └── runner.md
+├── docs/
+│   ├── api/
+│   ├── architecture/
+│   ├── decisions/                # Architecture Decision Records
+│   ├── development/
+│   ├── quality/
+│   └── kpis.md
+├── load_tests/
+│   ├── scenarios/
+│   ├── locustfile.py
+│   └── benchmark_worker.py
+├── scripts/
+│   ├── monitor.py
+│   └── run_benchmark.py
+├── tests/
+│   ├── integration/
+│   ├── middleware/
+│   ├── unit/
+│   └── conftest.py
+├── .env.example
+├── Dockerfile
+├── docker-compose.yml
+├── compose.benchmark.yml
+├── pyproject.toml
+├── pytest.ini
+├── requirements.txt
+├── requirements-dev.txt
+├── CONTRIBUTING.md
+└── README.md
+```
+
+Generated `artifacts/`, local `.env`, caches, logs and virtual environments are excluded from the tree and should remain untracked. The root `todo` file and benchmark package initializers are omitted from this abbreviated view; their removal is optional and subject to review during closure.
+
+## Documentation
+
+| Area | Reference |
+|---|---|
+| Developer onboarding | [Setup](docs/development/setup.md) |
+| Application interface | [API contract](docs/api/api-contract.md) |
+| System design | [Architecture](docs/architecture/architecture.md) · [Diagram](docs/architecture/architecture-diagram.md) |
+| Design rationale | [ADR directory](docs/decisions/) |
+| Engineering standards | [Contribution guide](CONTRIBUTING.md) · [CI validation](docs/quality/ci-validation.md) |
+| Benchmarks | [Benchmark index](benchmarks/README.md) · [Performance report](benchmarks/reports/phase-0-performance-report.md) |
+| Business evaluation | [KPI specification](docs/kpis.md) |
+| Release criteria | [Phase 0 acceptance](docs/quality/phase-0-acceptance.md) |
+
+## Security and limitations
+
+Phase 0 is a development foundation, not a production security boundary. Do not expose the simulated API publicly or use it to process confidential tenant data. Authentication, rate limiting, tenant isolation and production hardening are not yet implemented.
+
+Keep secrets out of Git, review logs and curated evidence before sharing, and use synthetic benchmark payloads. The benchmark runs on a single local machine, with closed-loop load, simulated endpoints, approximate resource sampling and a summary-level evidence audit. Different gateway image IDs and execution-order effects are documented in the performance report. Response-body correctness is not evaluated by the current load scenarios.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branching conventions, Conventional Commits, testing standards and pull-request workflow. Keep changes focused, add tests for new behavior, and report measured performance with the relevant workload and source revision. Do not commit secrets or raw generated artifacts.
+
+## License
+
+The intended license is MIT, subject to the maintainer adding a `LICENSE` file. No open-source license is currently asserted by this README. See the repository for the definitive licensing terms once published.
+
+## Author
+
+**[Devansh Gupta](https://github.com/DevanshGupta7)**
+
+B.Tech Computer Science and Engineering — AI/ML
+
+Interests: AI infrastructure, backend engineering, distributed systems and applied machine learning.
+
+---
+
+<p align="center">
+  <strong>SentinelGraph</strong><br>
+  Intelligent security infrastructure for the AI era.
+</p>
