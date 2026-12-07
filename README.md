@@ -7,6 +7,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-Gateway-009688)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED)
 ![Phase](https://img.shields.io/badge/Phase%200-Closure%20in%20progress-blue)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
 An engineering-first platform designed to protect AI APIs, control inference expenditure, isolate tenant workloads, and turn security telemetry into actionable, evidence-backed investigations.
 
@@ -407,7 +408,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branching conventions, Conventional C
 
 ## License
 
-The intended license is MIT, subject to the maintainer adding a `LICENSE` file. No open-source license is currently asserted by this README. See the repository for the definitive licensing terms once published.
+This project is licensed under the [MIT License](LICENSE).
+
+Copyright © 2026 DevanshGupta7.
+
+You are free to use, modify, and distribute this software under the terms of the license. The software is provided as is, without warranty.
 
 ## Author
 
