@@ -15,7 +15,7 @@ python scripts/run_benchmark.py --scenario expensive --workers 1 --users 5 --spa
 Controlled protocol (record the actual AC power source and PredatorSense operating mode; replace the example mode with the verified mode):
 
 ```powershell
-python scripts/run_benchmark.py --scenario expensive --workers 4 --users 100 --spawn-rate 10 --warmup 30 --duration 180 --repetitions 3 --cooldown 60 --power-source ac --power-mode "Performance"
+python scripts/run_benchmark.py --scenario expensive --workers 4 --users 100 --spawn-rate 10 --warmup 30 --duration 180 --repetitions 3 --cooldown 60 --power-source ac --power-mode Turbo
 ```
 
 The default resource limits remain gateway 8 CPUs/3 GiB and Locust 4 CPUs/2 GiB. Worker count is the independent variable. Formal runs use at least 30 seconds of warm-up after spawning, 180 seconds of measurement, three repetitions and 60 seconds of cooldown between repetitions. Shortened trials require `--smoke`. The cooldown is fixed; confirm thermal stability and extend if necessary. `--environment-id` defaults to SG-LOCAL-WIN-001; change it when the reference environment changes. A recorded power mode is a user observation, not a hardware measurement.

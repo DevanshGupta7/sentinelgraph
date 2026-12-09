@@ -1,8 +1,10 @@
-# ADR-005: Proposed Adoption of Neo4j for Graph Intelligence
+# ADR-005: Adoption of Neo4j for Graph Intelligence
 
-- **Status:** Proposed
+- **Status:** Accepted
+- **Decision approval date:** 2026-12-08
+- **Implementation status:** Planned; implementation and validation pending
 - **Decision Area:** Graph-Based Threat Intelligence
-- **Planned Phase:** Phase 4
+- **Planned scope:** Graph intelligence and GraphRAG (see the [project roadmap](../../README.md#development-roadmap))
 
 ## 1. Context
 
@@ -16,9 +18,13 @@ For example:
 
 Traditional relational queries can represent these relationships, but complex multi-hop relationship analysis can become difficult to express and investigate.
 
-## 2. Proposed Decision
+## 2. Decision
 
-Evaluate Neo4j as the graph database for SentinelGraph's graph intelligence capabilities.
+Adopt Neo4j as the graph database for SentinelGraph's graph intelligence capabilities.
+
+The approved architectural direction includes graph-based security investigations and authorized, read-only GraphRAG access. PostgreSQL remains the authoritative identity persistence layer; Neo4j serves graph intelligence rather than replacing that layer.
+
+Graph ingestion and query access must respect tenant isolation and authorization requirements. GraphRAG must not be granted unrestricted graph write access. The detailed ingestion pipeline, graph schema, query constraints and retention policies remain implementation decisions to be documented and validated.
 
 Potential graph entities include:
 
@@ -70,9 +76,22 @@ Evaluate:
 - Multi-hop traversal performance.
 - Memory consumption.
 - Ability to identify known relationships in test datasets.
+- Tenant isolation and authorization of graph queries and traversals.
+- Rejection of unauthorized GraphRAG access and write operations through the investigation interface.
+- Traceability of investigation findings to supporting graph evidence.
+
+Use applicable phase acceptance criteria and the [KPI specification](../kpis.md). These requirements remain pending until implementation and evaluation evidence is available.
 
 ## 6. Outcome
 
-Neo4j is the planned graph database for Phase 4.
+Neo4j is the accepted graph database for SentinelGraph's graph intelligence capabilities. The selection was approved on December 8, 2026.
 
-This decision remains proposed until graph workloads and alternatives have been evaluated.
+The original proposal assigned graph intelligence to Phase 4. The project roadmap has since evolved; the current high-level README places Neo4j graph intelligence and GraphRAG in Phase 7. The detailed implementation sequence must follow the applicable finalized phase roadmap.
+
+Graph workload implementation, comparative evaluation, security validation and performance acceptance remain pending. Technology selection alone does not establish detection quality, investigation efficiency or production readiness.
+
+## 7. Decision History
+
+- Original record: proposed Neo4j evaluation for graph intelligence, originally assigned to Phase 4.
+- 2026-12-08: Neo4j selection and authorized read-only GraphRAG direction approved; detailed graph implementation and validation remain pending.
+- Phase 0 historical implementation and benchmark evidence remain unchanged.

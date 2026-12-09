@@ -6,55 +6,67 @@ This document records the initial validation of SentinelGraph's continuous integ
 
 The CI pipeline validates dependency installation, environment isolation, application initialization, code quality, automated tests, and application coverage.
 
+**Closure status:** Phase 0 engineering and release gates are complete, as confirmed by the project owner. Required CI checks on `main` passed according to the [Phase 0 acceptance record](phase-0-acceptance.md). The original detailed CI execution evidence has not been supplied for this documentation review. Completion confirmation is not a substitute for run-specific logs, reports or measured values.
+
 ## 2. Validation Environment
 
-| Parameter | Value |
+| Parameter | Recorded value |
 |---|---|
-| Validation date | Pending |
-| Validated commit | Pending |
-| Branch | starting |
+| Validation date | Not recorded in the supplied CI record |
+| Validated commit | Not recorded for the original validation run |
+| Historical branch | `starting` |
 | CI provider | GitHub Actions |
-| Runner | Ubuntu 24.04 |
-| Python | 3.14.10 |
+| Configured runner | Ubuntu 24.04 |
+| Configured Python | 3.14.10 |
 | Workflow | SentinelGraph CI |
 | Validation job | Validate SentinelGraph |
 
+The original branch and configured environment are retained for historical context. Actual run metadata must be recovered from the corresponding CI run. Subsequent integration and validation use protected `main` and short-lived development branches.
+
+The Phase 0 integration revision is `2b0de9fa44d1b837053bf2a3accff7318a29c9d4`; the published release revision is `201a550d7491d4aa977c935fbcb3251d46482f5f`. Neither is assumed to be the original CI validation run's revision without matching run metadata.
+
 ## 3. Successful Execution
 
-| Metric | Measured result |
-|---|---|
-| Workflow conclusion | Pending |
-| Workflow duration | Pending |
-| Dependency compatibility | Pending |
-| Virtual environment isolation | Pending |
-| Application smoke test | Pending |
-| Ruff lint violations | Pending |
-| Formatting violations | Pending |
-| Tests collected | Pending |
-| Tests passed | Pending |
-| Tests failed | Pending |
-| Tests skipped | Pending |
-| Statement coverage | Pending |
-| Branch coverage | Pending |
-| Combined coverage | Pending |
-| Required combined coverage | 90% |
-| Test execution duration | Pending |
+The release gates and required CI checks were reported as passed by the project owner. The following table separates that overall completion confirmation from the original run-specific evidence.
 
-Workflow run URL: Pending
+| Metric | Recorded result / evidence status |
+|---|---|
+| Workflow conclusion | Required release/integration CI passed (owner-confirmed); original run conclusion not recorded |
+| Workflow duration | Not recorded |
+| Dependency compatibility | Release gate passed (owner-confirmed); original CI step output not supplied |
+| Virtual environment isolation | Original CI step output not supplied |
+| Application smoke test | Original CI step output not supplied |
+| Ruff lint violations | Release lint gate passed (owner-confirmed); original CI count not recorded |
+| Formatting violations | Release format gate passed (owner-confirmed); original CI count not recorded |
+| Tests collected | Not recorded |
+| Tests passed | Release test gate passed (owner-confirmed); original CI count not recorded |
+| Tests failed | Not recorded |
+| Tests skipped | Not recorded |
+| Statement coverage | Not recorded |
+| Branch coverage | Not recorded |
+| Combined coverage | Release coverage gate passed (owner-confirmed); measured CI percentage not recorded |
+| Required combined coverage | 90% (confirmed by the archived release `pyproject.toml`) |
+| Test execution duration | Not recorded |
+
+Workflow run URL: Not recorded in the supplied evidence. See the [workflow history](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml) to locate original runs, if retained.
 
 ## 4. Failure-Path Validation
 
+The original report defined the following experiments. The supplied record does not identify their individual observed outcomes or run URLs. Preserve these gaps until corresponding evidence is recovered; do not infer successful negative-path validation from a passing integration run.
+
 | Experiment | Expected result | Observed result | Evidence |
 |---|---|---|---|
-| Valid baseline | Success | Pending | Run URL |
-| Intentional lint violation | Failure | Pending | Run URL |
-| Intentional formatting violation | Failure | Pending | Run URL |
-| Intentional failing test | Failure | Pending | Run URL |
-| Insufficient coverage | Failure | Pending | Run URL |
+| Valid baseline | Success | Required CI passed at integration (owner-confirmed); original experiment outcome not separately recorded | Original run URL not recorded |
+| Intentional lint violation | Failure | Not individually recorded | Not supplied |
+| Intentional formatting violation | Failure | Not individually recorded | Not supplied |
+| Intentional failing test | Failure | Not individually recorded | Not supplied |
+| Insufficient coverage | Failure | Not individually recorded | Not supplied |
 
-All intentional failure experiments must execute on an isolated temporary branch and must not be merged into the primary development branches.
+All intentional failure experiments must execute on an isolated temporary branch and must not be merged into the primary development branches. Any new validation must be identified by its actual source revision and execution date rather than presented as historical Phase 0 evidence.
 
 ## 5. Generated Artifacts
+
+The documented workflow is configured to generate and upload available reports:
 
 - JUnit XML test report.
 - Coverage XML report.
@@ -62,30 +74,36 @@ All intentional failure experiments must execute on an isolated temporary branch
 
 Configured artifact retention: 14 days.
 
-Artifact availability and contents: Pending verification.
+Artifact availability and contents: not established by the supplied CI record. Original reports may be recovered from retained workflow artifacts or separately preserved backups. Report retention is a configured policy, not proof of continued availability.
 
 ## 6. Branch Protection
 
 | Policy | Verification status |
 |---|---|
-| Pull requests required | Pending |
-| Required CI checks | Pending |
-| Force pushes blocked | Pending |
-| Branch deletion restricted | Pending |
-| Linear history required | Pending |
-| Pull request CI execution | Pending |
+| Pull requests required | Protected PR-based integration confirmed by the owner |
+| Required CI checks | Passed for Phase 0 integration according to the acceptance record; exact rule configuration not supplied |
+| Force pushes blocked | Original protection-setting evidence not supplied |
+| Branch deletion restricted | Original protection-setting evidence not supplied |
+| Linear history required | Original protection-setting evidence not supplied |
+| Pull request CI execution | Phase 0 PR and required CI completed (owner-confirmed); exact run URL not recorded |
+
+These entries distinguish the documented integration policy from an independently inspected GitHub ruleset. The current contribution policy is described in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## 7. Known Limitations
 
-- CI currently validates one Linux runner configuration and one Python version.
+- CI currently validates one documented Linux runner configuration and one Python version.
 - Automated security scanning is not yet implemented.
 - Distributed infrastructure integration tests are not yet implemented.
 - Production deployment validation is outside the current workflow scope.
 - Coverage measurements do not guarantee correctness or security.
 - Direct dependency versions are pinned, but complete transitive dependency reproducibility is not yet enforced.
+- Detailed original CI run metrics, failure-path results, artifact contents and protection-setting evidence are not available in the supplied record.
 
 ## 8. Conclusion
 
-Validation status: Pending.
+**Engineering closure:** Completed and accepted by the project owner as part of Phase 0.  
+**Detailed CI evidence:** Incomplete in the supplied record; original run-specific measurements and links are not independently verified.
 
-The CI pipeline is considered successfully established only after positive and negative execution scenarios have been verified, required reports have been inspected, and applicable repository protection settings have been confirmed.
+The original validation plan requires positive and negative execution scenarios, report inspection and verification of applicable repository protection settings. Recover and attach the original evidence where available. Do not invent missing measurements or describe a new run as the original one.
+
+This record preserves the owner's confirmed release acceptance without asserting that every historical CI experiment has been independently substantiated. See the [Phase 0 acceptance record](phase-0-acceptance.md) for the closure decision and [published milestone](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0) for the release reference.
