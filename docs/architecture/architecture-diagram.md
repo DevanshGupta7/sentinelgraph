@@ -60,6 +60,8 @@ flowchart LR
 
 ## 3. Scope
 
-This diagram describes the current Phase 0 application foundation.
+This diagram describes the Phase 0 application foundation,
+which serves as the initial architectural baseline for
+subsequent SentinelGraph development.
 
 It does not represent future capabilities such as API key authentication, Redis-based rate limiting, machine-learning threat detection, Neo4j graph intelligence or GraphRAG.

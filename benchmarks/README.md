@@ -84,6 +84,33 @@ Historical exploratory k6 measurements are preserved separately under `results/h
 
 Future performance comparisons must identify the benchmark source revision, workload definition, environment, resource configuration and relevant methodological differences.
 
+### Release and Benchmark Traceability
+
+The accepted Phase 0 controlled benchmark baseline remains
+the historical performance reference for subsequent
+SentinelGraph implementations.
+
+The Phase 0 engineering foundation was subsequently published
+as [v0.1.0 — Engineering Foundation](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0).
+
+| Reference | Revision |
+| --- | --- |
+| Controlled benchmark source | `31c81dc3f8260114dc5ecf8419cecdee6be15e0e` |
+| Phase 0 integration | `2b0de9fa44d1b837053bf2a3accff7318a29c9d4` |
+| Published release | `201a550d7491d4aa977c935fbcb3251d46482f5f` |
+| Benchmark environment | `SG-LOCAL-WIN-001` |
+
+The `benchmark/phase-0-g4` tag identifies the original
+controlled benchmark source revision.
+
+The `v0.1.0` tag identifies the published engineering
+foundation, including subsequent documentation changes
+and the MIT license.
+
+Publication of the engineering milestone does not modify
+the original benchmark measurements, execution environment,
+workload definitions, methodology or evidence classification.
+
 ## Tools
 
 | Tool | Responsibility |
@@ -371,7 +398,9 @@ These limitations define the interpretation boundaries of the Phase 0 baseline a
 | Formal baseline evidence | Prepared for version-controlled preservation |
 | Phase 0 performance analysis | Completed |
 | Future business KPI specification | Defined with proposed targets |
-| Phase 0 release acceptance | Final closure in progress |
+| Phase 0 engineering acceptance | Completed |
+| Phase 0 integration into `main` | Completed |
+| Phase 0 release publication | [v0.1.0](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0) |
 | Production-representative benchmarking | Planned for subsequent phases |
 
 ---

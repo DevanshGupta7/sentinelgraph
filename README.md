@@ -8,10 +8,11 @@
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED)
 ![Phase](https://img.shields.io/badge/Phase%200-Closure%20in%20progress-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/DevanshGupta7/sentinelgraph)](https://github.com/DevanshGupta7/sentinelgraph/releases/latest)
 
 An engineering-first platform designed to protect AI APIs, control inference expenditure, isolate tenant workloads, and turn security telemetry into actionable, evidence-backed investigations.
 
-> **Development status:** Phase 0 engineering foundation and controlled benchmark baseline are complete. Final release checks and milestone publication are pending. Distributed security, AI caching, threat detection and GraphRAG are planned, not implemented features.
+> **Development status:** Phase 0 engineering foundation and controlled performance benchmark baseline are complete. The foundation has been integrated into `main` and published as [v0.1.0 — Engineering Foundation](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0). Phase 1 is currently in progress. Distributed security, multi-tenant inference, AI caching, threat detection and GraphRAG remain planned capabilities, not implemented features.
 
 ## Contents
 
@@ -131,14 +132,19 @@ See [development setup](docs/development/setup.md) for the repository's detailed
 ```powershell
 git clone https://github.com/DevanshGupta7/sentinelgraph.git
 cd sentinelgraph
-# During Phase 0 closure, use the foundation branch until merged:
-git switch starting
+# Use the stable integration branch:
+git switch main
+git pull --ff-only origin main
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
 Copy-Item .env.example .env
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
+
+For development contributions, create a dedicated branch
+from the latest synchronized `main` and follow the
+[contribution guidelines](CONTRIBUTING.md).
 
 Use `main` once the foundation is merged. Do not overwrite an existing `.env`; the copy command above assumes a fresh checkout. Never commit real secrets. `--reload` is for development, not benchmarks.
 
@@ -291,7 +297,13 @@ docker compose -f compose.benchmark.yml config --quiet
 git diff --check
 ```
 
-Tests are separated into unit, integration and middleware suites. Coverage configuration lives in `pyproject.toml`, with a configured 90% threshold (subject to the checked-out configuration). The [CI workflow](.github/workflows/ci.yml) and [CI validation guide](docs/quality/ci-validation.md) describe automated checks. The badge above links to live workflow status, not a claim that the pending release has passed. Record final test counts, coverage and CI outcomes in the [Phase 0 acceptance checklist](docs/quality/phase-0-acceptance.md).
+Tests are separated into unit, integration and middleware suites. Coverage configuration lives in `pyproject.toml`, with a configured 90% threshold (subject to the checked-out configuration).
+
+The [CI workflow](.github/workflows/ci.yml) and [CI validation guide](docs/quality/ci-validation.md) describe automated quality checks.
+
+The CI badge reflects the live workflow status and does not replace the historical Phase 0 acceptance evidence.
+
+The [Phase 0 acceptance record](docs/quality/phase-0-acceptance.md) documents the engineering closure and associated release evidence.
 
 ## Business and engineering KPIs
 

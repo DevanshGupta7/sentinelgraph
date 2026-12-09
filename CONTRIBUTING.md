@@ -51,7 +51,6 @@ All contributions should:
 | Branch | Purpose |
 |---|---|
 | `main` | Stable and validated codebase |
-| `starting` | Temporary Phase 0 integration branch |
 | `feature/*` | New functionality |
 | `fix/*` | Bug fixes |
 | `docs/*` | Documentation changes |
@@ -61,41 +60,59 @@ All contributions should:
 
 ### Foundation Development
 
-The `starting` branch is used during Phase 0. Once the foundation is completed and validated, it should be merged into `main` through a pull request. Subsequent development should follow the feature-oriented workflow.
+The `starting` branch was used as a temporary integration branch during Phase 0.
+
+Following Phase 0 closure, `main` serves as the protected, stable integration branch. All subsequent development must follow the short-lived branch and pull request workflow.
+
+The original Phase 0 development history is preserved through the `archive/phase-0-development` tag.
 
 ### Creating a Feature Branch
 
-After Phase 0 is integrated into `main`, create new development branches as follows:
+Create new development branches from the latest synchronized `main` as follows:
 
 ```bash
 git switch main
 git pull --ff-only origin main
-git switch -c feature/feature-name
+git switch -c feature/descriptive-feature-name
 ```
 
 Use descriptive, lowercase branch names, such as `feature/redis-rate-limiter` or `fix/quota-race-condition`.
 
 ### Branch Lifecycle
 
-1. Synchronize the intended base branch with the remote repository.
+1. Synchronize the local `main` branch with the remote repository.
 2. Create a dedicated branch for the intended change.
 3. Implement the functionality.
 4. Add or update relevant tests and documentation.
-5. Run local code-quality and testing checks.
+5. Run applicable local code-quality and testing checks.
 6. Review staged changes and commit using Conventional Commits.
 7. Push the branch to GitHub.
-8. Open a pull request against the intended integration branch.
-9. Ensure all required CI checks pass.
-10. Merge the pull request and delete the temporary branch when appropriate.
+8. Open a pull request against `main`.
+9. Review the complete change set.
+10. Ensure all required CI checks pass.
+11. Satisfy configured review and branch protection requirements.
+12. Resolve applicable review conversations.
+13. Merge the pull request using a repository-approved merge strategy.
+14. Synchronize the local `main` branch.
+15. Delete the temporary development branch when appropriate.
 
-### Branch Protection
+### Protected Branch Integration
 
-The `main` branch is intended to be protected through GitHub repository rules. Changes should be integrated through pull requests after successful automated validation.
+The `main` branch represents the stable, integrated state of SentinelGraph.
 
-- Avoid direct commits to `main`.
+All changes must be developed on dedicated branches and integrated through pull requests.
+
+The following rules apply:
+
+- Do not commit changes directly to `main`.
 - Do not force-push to `main` or rewrite shared history without explicit coordination.
-- Require successful CI checks before merging once branch protection is configured.
-- Do not bypass failed checks merely to complete a merge.
+- Ensure all required CI checks pass before merging.
+- Satisfy configured review and branch protection requirements.
+- Resolve applicable review conversations before integration.
+- Use a repository-approved merge strategy.
+- Do not bypass branch protection or required quality gates as part of the standard development workflow.
+
+Follow the branch lifecycle and pull request guidelines for validation, integration, synchronization, and branch cleanup.
 
 ## Commit Message Conventions
 
@@ -353,7 +370,11 @@ CI uploads available test and coverage reports, including reports from failed te
 
 ### Implementation Status
 
-The supplied Phase 0 workflow includes coverage enforcement and report uploads. Successful execution on GitHub-hosted runners and required branch protection checks remain subject to Task 8 verification.
+The CI workflow includes automated quality checks, coverage enforcement and report uploads.
+
+All subsequent pull requests must satisfy the applicable CI checks and configured branch protection requirements before integration into `main`.
+
+Historical Phase 0 CI validation and acceptance evidence are documented in the repository's quality documentation.
 
 Additional security, integration, container, benchmark, and release workflows will be introduced when justified by project requirements.
 

@@ -51,13 +51,36 @@ Check the current Git branch:
 git branch
 ```
 
-Use the development branch intended for active development.
+Use the `main` branch as the stable starting point for local development:
 
-If your team uses `starting` as its development branch:
-
-```powershell
-git switch starting
+```bash
+git switch main
+git pull --ff-only origin main
 ```
+
+For contributions, create a dedicated development branch from the latest synchronized `main`:
+
+```bash
+git switch -c feature/descriptive-feature-name
+```
+
+Follow the repository's [contribution guidelines](../../CONTRIBUTING.md) for branch naming, commit conventions, local validation and pull request requirements.
+
+### Inspecting a Published Release
+
+Published engineering milestones are available through the
+[GitHub Releases page](https://github.com/DevanshGupta7/sentinelgraph/releases).
+
+To inspect the exact Phase 0 release snapshot in a separate checkout:
+
+```bash
+git fetch origin --tags
+git worktree add --detach ../sentinelgraph-v0.1.0 v0.1.0
+```
+
+The release worktree is intended for inspection, reproduction
+and historical reference. New development should originate
+from the latest synchronized `main` branch.
 
 ---
 
