@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-SentinelGraph is an API security gateway designed to provide a foundation for securing, monitoring, and analyzing API traffic.
+SentinelGraph is a distributed AI gateway and security intelligence platform under development, designed to provide a foundation for securing, monitoring, and analyzing API traffic and governing AI inference consumption.
 
 The project aims to address problems commonly faced by organizations operating API-driven systems, including:
 
@@ -11,18 +11,21 @@ The project aims to address problems commonly faced by organizations operating A
 - Difficulty tracking individual requests.
 - Limited visibility into suspicious traffic patterns.
 - Time-consuming security investigations.
+- Unbounded AI inference expenditure and inefficient repeated requests.
 
-SentinelGraph is being developed incrementally, beginning with a modular FastAPI application and evolving towards distributed rate limiting, machine-learning-based threat detection, graph intelligence, and GraphRAG-powered security analysis.
+SentinelGraph is being developed incrementally, beginning with a modular FastAPI application and evolving towards multi-tenant AI gateway controls, distributed rate limiting, machine-learning-based threat detection, graph intelligence, and GraphRAG-powered security analysis.
 
-**Current implementation status:** The application currently provides basic API endpoints, request validation, request tracking, centralized logging, and configurable application settings.
+**Current implementation status:** Phase 0 is completed and published as [v0.1.0 — Engineering Foundation](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0). The application provides basic API endpoints, request validation, request tracking, centralized logging configuration, and configurable application settings. Phase 1 is in progress; planned security and AI capabilities are not implemented by the Phase 0 foundation.
+
+This document describes the implemented Phase 0 architecture. See the [Phase 0 acceptance record](../quality/phase-0-acceptance.md) for engineering closure and release evidence.
 
 ## 2. High-Level Architecture
 
-The current system follows a modular, request-driven architecture.
+The Phase 0 system follows a modular, request-driven architecture.
 
-An API client sends an HTTP request to the FastAPI application. The request passes through custom middleware, which assigns a unique request ID, records processing time, and handles unhandled exceptions.
+An API client sends an HTTP request to the FastAPI application. The request passes through custom middleware, which assigns a unique request ID, records processing time, and handles unhandled exceptions within its request-processing scope.
 
-The request is then processed by the corresponding API router. Pydantic models validate request data where applicable. The application generates a JSON response and attaches request-tracking headers.
+The request is then routed to the corresponding endpoint. Pydantic models validate request data where applicable before the endpoint handler executes. The application generates a JSON response and the middleware attaches request-tracking headers to responses it handles.
 
 ### Main components
 
@@ -91,11 +94,11 @@ Custom HTTP middleware responsible for request-level observability.
 
 Responsibilities:
 
-- Generate a unique UUID for every request.
+- Generate a unique UUID for each request processed by the middleware.
 - Store the request ID in `request.state`.
 - Measure request processing time using `time.perf_counter()`.
 - Record request method, path, response status, request ID, and duration.
-- Handle unhandled exceptions and return an HTTP 500 response.
+- Handle unhandled exceptions within the middleware's request-processing scope and return an HTTP 500 response.
 - Attach tracking headers to the response.
 
 Response headers:
@@ -110,15 +113,18 @@ Contains the application's API route modules.
 **Health route — `health.py`**
 
 - Endpoint: `GET /health`
-- Purpose: Check application health.
+- Purpose: Check basic application health and HTTP responsiveness.
 - Returns the service name and health status.
+- Does not establish distributed dependency readiness.
 
 **Search route — `search.py`**
 
 - Endpoint: `POST /api/search`
-- Purpose: Provide a basic search operation.
+- Purpose: Provide a simulated search operation.
 - Validates the incoming search query.
 - Logs the received request with its request ID.
+
+This endpoint does not perform real retrieval or LLM inference.
 
 **Expensive route — `expensive.py`**
 
@@ -145,14 +151,14 @@ Both models:
 
 ## 4. Request Lifecycle
 
-The current request lifecycle follows these steps:
+The Phase 0 request lifecycle follows these steps:
 
 1. An API client sends an HTTP request.
 2. FastAPI receives the request.
 3. `RequestLoggingMiddleware` starts a high-resolution timer.
 4. Middleware generates a unique UUID request ID.
 5. The request ID is stored in `request.state.request_id`.
-6. The request is passed to the relevant API router.
+6. The request is routed to the relevant endpoint.
 7. Pydantic validates the request body when the endpoint uses a request model.
 8. The endpoint executes its operation.
 9. The endpoint returns a response.
@@ -163,14 +169,14 @@ The current request lifecycle follows these steps:
 
 ### Exception handling
 
-If an unhandled exception occurs during request processing:
+If an unhandled exception is caught by the request logging middleware:
 
 1. Middleware records the exception and request details.
 2. Middleware generates a JSON response with HTTP status code `500`.
 3. The response receives the request-tracking headers.
 4. The request completion is logged.
 
-Validation errors handled by FastAPI are distinct from unhandled application exceptions.
+Validation errors handled by FastAPI are distinct from unhandled application exceptions. Failures outside the middleware's handling scope are not covered by these guarantees.
 
 ## 5. Logging Architecture
 
@@ -195,7 +201,7 @@ Request-level logs include:
 - Response status.
 - Processing duration.
 
-The application uses named loggers under the `sentinelgraph` namespace.
+The application uses named loggers under the `sentinelgraph` namespace. Centralized logging refers to shared application logging configuration, not a distributed log aggregation or audit service.
 
 ## 6. Configuration Management
 
@@ -223,34 +229,41 @@ Sensitive configuration values should be supplied through environment variables 
 
 ## 8. Current Limitations
 
-The current implementation establishes the application foundation but does not yet provide the complete security functionality planned for SentinelGraph.
+The Phase 0 implementation establishes the application foundation but does not yet provide the complete security functionality planned for SentinelGraph.
 
 Current limitations include:
 
 - No API key authentication.
 - No distributed rate limiting.
 - No Redis-backed request or quota management.
+- No implemented multi-tenant inference governance or tenant isolation.
+- No real LLM provider integration or semantic caching.
 - No machine-learning-based threat detection.
 - No graph-based relationship analysis.
 - No GraphRAG-based security investigation.
 - No production-grade threat classification.
 
-These capabilities are planned for subsequent development phases.
+These capabilities are planned for subsequent development phases. The Phase 0 gateway is not a production security boundary and must not be exposed publicly or used to process confidential tenant data.
 
 ## 9. Planned Architectural Evolution
 
-SentinelGraph will evolve through the following stages:
+Phase 0 established the engineering foundation, configuration, modular architecture, testing, Docker, documentation and reproducible benchmarks. It is complete. Phase 1 is in progress.
 
-| Phase | Planned capability |
-|---|---|
-| Phase 0 | Project foundation, configuration, modular architecture, testing, Docker, documentation and benchmarks |
-| Phase 1 | API security gateway, API key authentication, request tracking and basic rate limiting |
-| Phase 2 | Distributed rate limiting, quotas and concurrency management using Redis |
-| Phase 3 | Machine-learning-based anomaly and threat detection |
-| Phase 4 | Graph intelligence and relationship analysis using Neo4j |
-| Phase 5 | GraphRAG, grounded security explanations and production readiness |
+The following capability areas describe the intended architectural evolution, not a separate numbered phase schedule:
 
-These are planned capabilities, not features of the current implementation.
+- API security gateway, API-key authentication and request admission.
+- Multi-tenant identity, authorization, isolation, token budgets and inference cost governance.
+- Redis-backed distributed rate limiting, quotas and concurrency management.
+- Provider-independent AI inference integration and tenant-isolated caching.
+- Event processing and resilient security telemetry delivery.
+- Machine-learning-based anomaly and threat detection.
+- Graph intelligence and relationship analysis using Neo4j.
+- GraphRAG and grounded security explanations.
+- Security hardening, observability, performance evaluation and production readiness.
+
+These are planned capabilities, not features of the Phase 0 implementation. Phase allocation, implementation details and acceptance criteria are governed by the approved development roadmap and corresponding architecture decisions. The [project README](../../README.md#development-roadmap) provides a high-level roadmap overview; detailed phase plans govern execution.
+
+This status update does not approve new architecture decisions or change phase boundaries.
 
 ## 10. Architecture Principles
 
@@ -265,6 +278,6 @@ The project follows these architectural principles:
 
 ---
 
-**Document status:** Initial architecture documentation  
+**Document status:** Phase 0 architecture baseline; Phase 1 in progress  
 **Project:** SentinelGraph  
-**Architecture scope:** Current application foundation and planned evolution
+**Architecture scope:** Implemented Phase 0 application foundation and planned capability areas

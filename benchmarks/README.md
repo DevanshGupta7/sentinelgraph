@@ -17,7 +17,23 @@ The Phase 0 controlled performance baseline establishes the initial reference ag
 - [Historical archive](results/historical/README.md): exploratory k6 evidence and limitations.
 - [Historical index](results/historical/index.csv): historical evidence catalog.
 - [Business and engineering KPIs](../docs/kpis.md): measurable objectives for subsequent development phases.
-- [Phase 0 acceptance criteria](../docs/quality/phase-0-acceptance.md): engineering acceptance requirements and release quality gates.
+- [Phase 0 acceptance record](../docs/quality/phase-0-acceptance.md): completed engineering acceptance requirements, release quality gates and closure evidence.
+
+The methodology document preserves the original pre-execution protocol, including its planned topology and verification language. For the actual accepted G4 execution conditions, consult [Section 15 of the environment record](environment.md#15-phase-0-controlled-baseline--execution-record) and the [Phase 0 performance report](reports/phase-0-performance-report.md).
+
+### Historical Workload Documentation
+
+The workload documentation preserves the initial scenario definitions and pre-baseline verification observations.
+
+Historical hybrid smoke-test instructions contain a topology and target-host inconsistency. Native Windows API execution uses `host.docker.internal`, whereas the fully containerized benchmark topology uses the `gateway` service name.
+
+Tasks 3 and 4 were subsequently completed through the automated benchmark infrastructure and accepted G4 matrix.
+
+For current benchmark execution instructions, follow [runner.md](runner.md) and the accepted execution record in [environment.md](environment.md).
+
+### Historical Archive Context
+
+The historical archive README preserves its original pre-baseline policy wording. The first formal controlled Locust baseline has since been established and accepted on December 6, 2026, under `SG-LOCAL-WIN-001`. The exploratory k6 records remain separate from the accepted baseline and are not used to calculate controlled performance improvements.
 
 ## Phase 0 — Controlled Performance Baseline
 
@@ -93,7 +109,7 @@ SentinelGraph implementations.
 The Phase 0 engineering foundation was subsequently published
 as [v0.1.0 — Engineering Foundation](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0).
 
-| Reference | Revision |
+| Reference | Recorded value |
 | --- | --- |
 | Controlled benchmark source | `31c81dc3f8260114dc5ecf8419cecdee6be15e0e` |
 | Phase 0 integration | `2b0de9fa44d1b837053bf2a3accff7318a29c9d4` |
@@ -395,7 +411,7 @@ These limitations define the interpretation boundaries of the Phase 0 baseline a
 | Measurement-window handling | Implemented and verified |
 | Request-count reconciliation | Summary-level verification completed |
 | Controlled performance baseline | Completed and accepted |
-| Formal baseline evidence | Prepared for version-controlled preservation |
+| Formal baseline evidence | Curated baseline and verification records preserved under `baseline/` |
 | Phase 0 performance analysis | Completed |
 | Future business KPI specification | Defined with proposed targets |
 | Phase 0 engineering acceptance | Completed |

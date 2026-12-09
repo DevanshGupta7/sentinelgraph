@@ -2,11 +2,12 @@
 
 **Distributed AI Gateway & Security Intelligence**
 
-[![CI workflow](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml)
+[![CI workflow](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DevanshGupta7/sentinelgraph/actions/workflows/ci.yml?query=branch%3Amain)
 ![Python 3.14](https://img.shields.io/badge/Python-3.14-3776AB)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Gateway-009688)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED)
-![Phase](https://img.shields.io/badge/Phase%200-Closure%20in%20progress-blue)
+![Phase 0](https://img.shields.io/badge/Phase%200-Completed-brightgreen)
+![Phase 1](https://img.shields.io/badge/Phase%201-In%20progress-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/DevanshGupta7/sentinelgraph)](https://github.com/DevanshGupta7/sentinelgraph/releases/latest)
 
@@ -138,7 +139,9 @@ git pull --ff-only origin main
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
@@ -146,7 +149,7 @@ For development contributions, create a dedicated branch
 from the latest synchronized `main` and follow the
 [contribution guidelines](CONTRIBUTING.md).
 
-Use `main` once the foundation is merged. Do not overwrite an existing `.env`; the copy command above assumes a fresh checkout. Never commit real secrets. `--reload` is for development, not benchmarks.
+The `main` branch represents the stable, integrated project state. The copy command above creates `.env` only if it does not already exist. Never commit real secrets. `--reload` is for development, not controlled benchmarks.
 
 - API: http://127.0.0.1:8000
 - Interactive OpenAPI docs: http://127.0.0.1:8000/docs
@@ -324,8 +327,8 @@ The complete [KPI specification](docs/kpis.md) defines additional targets, denom
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Engineering foundation, CI, Docker and reproducible benchmarks | Baseline accepted; release closure pending |
-| 1 | Core gateway, API-key authentication and request admission | Next |
+| 0 | Engineering foundation, CI, Docker and reproducible benchmarks | Completed — [v0.1.0](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0) |
+| 1 | Core gateway, API-key authentication and request admission | In progress |
 | 2 | Redis-backed distributed traffic protection | Planned |
 | 3 | Multi-tenancy and token quotas | Planned |
 | 4 | Kafka event pipeline and resilience | Planned |
@@ -340,7 +343,7 @@ Each phase should deliver working functionality, relevant tests, acceptance crit
 
 ## Repository structure
 
-Abbreviated tree, including the Phase 0 closure documentation:
+Abbreviated repository structure following Phase 0 closure:
 
 ```text
 sentinelgraph/
@@ -390,10 +393,13 @@ sentinelgraph/
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── CONTRIBUTING.md
+├── LICENSE
 └── README.md
 ```
 
-Generated `artifacts/`, local `.env`, caches, logs and virtual environments are excluded from the tree and should remain untracked. The root `todo` file and benchmark package initializers are omitted from this abbreviated view; their removal is optional and subject to review during closure.
+Generated `artifacts/`, local `.env`, caches, logs, virtual environments and personal task-tracking files are excluded from this abbreviated tree and should remain untracked.
+
+Package initializer files and other supporting implementation files are omitted for readability.
 
 ## Documentation
 
@@ -406,7 +412,8 @@ Generated `artifacts/`, local `.env`, caches, logs and virtual environments are 
 | Engineering standards | [Contribution guide](CONTRIBUTING.md) · [CI validation](docs/quality/ci-validation.md) |
 | Benchmarks | [Benchmark index](benchmarks/README.md) · [Performance report](benchmarks/reports/phase-0-performance-report.md) |
 | Business evaluation | [KPI specification](docs/kpis.md) |
-| Release criteria | [Phase 0 acceptance](docs/quality/phase-0-acceptance.md) |
+| Engineering acceptance | [Phase 0 acceptance record](docs/quality/phase-0-acceptance.md) |
+| Published milestones | [GitHub Releases](https://github.com/DevanshGupta7/sentinelgraph/releases) |
 
 ## Security and limitations
 

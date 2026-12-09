@@ -2,7 +2,9 @@
 
 Status: proposed future targets, not achieved results, except the linked Phase 0 baseline. Targets are initial engineering hypotheses and may be revised prospectively with justification before evaluations. Never backfill success claims. See [Phase 0 report](../benchmarks/reports/phase-0-performance-report.md).
 
-| KPI | Baseline / comparator | Measurement | Proposed acceptance target | Phase |
+The phase allocations below retain the original high-level roadmap. They indicate intended evaluation milestones rather than exclusive ownership of a control or permission to defer a mandatory earlier-phase gate. The approved detailed phase acceptance criteria govern each implementation increment.
+
+| KPI | Baseline / comparator | Measurement | Proposed acceptance target | Indicative phase |
 |---|---|---|---|---|
 | Gateway overhead | Same upstream, direct vs gateway, same traffic | Difference between separately reported run-level P99s; throughput and errors alongside | P99 overhead ≤ 20 ms at 100 users on lightweight controlled workload | 1 |
 | Rate limiter correctness | Reference policy and deterministic concurrent test cases | Unexpected admissions / requests that should be denied; false denials separately | 0 unexpected admissions or denials in defined test suite | 2 |
@@ -15,6 +17,10 @@ Status: proposed future targets, not achieved results, except the linked Phase 0
 | Investigation effectiveness | Keyword/vector baseline, same labeled cases and fixed evaluation rubric | Median time to correct evidence-backed finding, accuracy and citation support; failures tracked separately | ≥ 30% lower median time with ≥ 90% correct findings and no accuracy regression | 7 |
 | Security policy | Defined threat model and adversarial regression suite | Unauthorized access / attempted unauthorized access; report coverage by scenario | 0 successful unauthorized actions in defined suite | 8 |
 | Observability and recovery | Injected incidents with known start times | Detection/recovery time and telemetry coverage; alert false positives | Detect within 60 s and recover within 120 s for defined recoverable scenarios | 9–10 |
+
+## Phase 1 applicability
+
+Apply the approved Phase 1 acceptance requirements to the capabilities delivered in Phase 1, including gateway overhead, local admission-control correctness, authentication and authorization, tenant isolation, credential protection and failure handling. Evaluate the applicable defined test suites for zero successful unauthorized actions, zero cross-tenant exposures and zero raw credential leaks. Report the 20 ms P99 overhead target under its documented comparator and workload. Do not defer a Phase 1 gate merely because the original KPI allocation names a later phase. Distributed enforcement, token-accounting and other later capability claims require their own implementation and evidence; local tests do not establish distributed correctness.
 
 ## Evaluation rules
 

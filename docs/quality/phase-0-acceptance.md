@@ -72,6 +72,8 @@ Evidence:
 
 ## Release Gates — Completed
 
+The following completed release gates are recorded on the basis of project-owner confirmation. Run-specific evidence that is not present in the supplied documentation is identified separately below. These checks refer to Phase 0 closure, not to the later Task A2 documentation changes.
+
 ### Evidence and Documentation
 
 - [x] Curated evidence reviewed for secrets and personal data; raw benchmark artifacts backed up separately.
@@ -102,6 +104,27 @@ Evidence:
 - [x] Original benchmark and archive tag references preserved.
 - [x] GitHub Release `v0.1.0` published.
 
+## Acceptance Evidence Index
+
+| Evidence | Recorded result or reference |
+|---|---|
+| Controlled baseline acceptance | [Performance report](../../benchmarks/reports/phase-0-performance-report.md), 2026-12-06 |
+| Benchmark source | `31c81dc3f8260114dc5ecf8419cecdee6be15e0e` (`benchmark/phase-0-g4`) |
+| Original Phase 0 pull request | Merged, owner-confirmed; exact PR number and URL not recorded in the supplied documentation |
+| Integration commit | [`2b0de9fa44d1b837053bf2a3accff7318a29c9d4`](https://github.com/DevanshGupta7/sentinelgraph/commit/2b0de9fa44d1b837053bf2a3accff7318a29c9d4) |
+| Local dependency, lint and formatting gates | Passed, owner-confirmed |
+| Local automated tests | Passed, owner-confirmed; final test count and execution duration not recorded |
+| Coverage threshold | 90% combined application coverage, confirmed by the release configuration |
+| Actual final measured coverage | Threshold satisfied, owner-confirmed; exact percentage not recorded |
+| Required integration CI | Passed, owner-confirmed; original run URL and detailed metrics not recorded |
+| CI failure-path experiments and reports | See [CI validation report](ci-validation.md) for individual evidence gaps |
+| Compose validation | Passed, owner-confirmed |
+| Release commit | [`201a550d7491d4aa977c935fbcb3251d46482f5f`](https://github.com/DevanshGupta7/sentinelgraph/commit/201a550d7491d4aa977c935fbcb3251d46482f5f) |
+| Published release | [v0.1.0](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0); exact publication timestamp not recorded here |
+| Raw benchmark artifact backup | Completed, owner-confirmed; private backup inventory not included |
+
+The 23 checked items (5 benchmark evidence items and 18 release gates) record the accepted closure. Missing run-specific metrics and links are evidence-documentation gaps, not newly observed test failures. Recover original test counts, coverage, PR and CI run URLs, release publication metadata and available report references when possible. Record new executions separately with their actual revisions and dates. Do not backfill historical measurements from later tests.
+
 ## Historical Evidence Preservation
 
 The accepted Phase 0 benchmark baseline remains the historical
@@ -127,7 +150,7 @@ Documentation corrections may clarify historical context without
 changing the underlying engineering evidence.
 
 See [CI validation](ci-validation.md) for the initial CI validation
-record.
+record and remaining run-specific evidence gaps.
 
 The G4 benchmark matrix must not be rerun solely for documentation
 changes. Future benchmark executions must retain their own source
@@ -135,11 +158,12 @@ revision, execution environment, methodology, and evidence records.
 
 ## Final Acceptance
 
-Phase 0 is completed and accepted.
+Phase 0 is completed and accepted by the project owner.
 
 The engineering foundation, controlled benchmark baseline,
 repository integration, and release publication requirements
-have been satisfied.
+are recorded as satisfied at closure. This acceptance does not
+represent an independent audit of all historical CI logs and reports.
 
 The published `v0.1.0` milestone establishes the initial versioned
 engineering foundation for SentinelGraph.
