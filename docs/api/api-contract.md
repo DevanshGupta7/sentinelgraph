@@ -487,3 +487,123 @@ Future phases must document implemented interface changes, authentication requir
 
 **Scope:** Phase 0 implemented API foundation.  
 **Verification status:** Source and test assertions reviewed against the supplied Phase 0 release archive; runtime test execution and historical CI results not independently reproduced during this review.
+
+---
+
+# Part II — Proposed Phase 1 API contract
+
+**Status:** Design draft, not implemented or source-verified. **Date:** 2026-12-09.
+
+Sections 1–11 above are preserved as the source-reviewed Phase 0 contract. The following additions are prospective. Architecture v1.0 approves an OpenAI-compatible subset, controlled adapters, deterministic mock and tenant-aware credentials/local admission. Exact merged ADR-006–010 text was unavailable; reconcile proposed wire details before freezing the contract. No claim of full OpenAI SDK compatibility or production readiness.
+
+## 12. Route inventory and security profiles
+
+| Route | Phase 1 proposed behavior | Authorization |
+|---|---|---|
+| GET /health | Minimal application liveness; no dependency details | Public, bounded ingress |
+| POST /v1/chat/completions | Non-streaming text chat through controlled mock adapter | Bearer credential, `inference:write` scope, tenant policy and admission |
+| POST /api/search, /api/expensive | Phase 0 synthetic endpoints; disable in secured profile or expose only in isolated benchmark profile | Not publicly accessible in secured profile |
+| /docs, /redoc, /openapi.json | Development documentation; restrict or disable in secured profile | Operator/development policy |
+
+No public key management, model-list, streaming, file upload, tools, arbitrary URL fetch, embeddings or batch API is promised. Exact route names and scopes are proposed pending ADR reconciliation. Local development may use HTTP on loopback; TLS is mandatory across untrusted networks.
+
+## 13. Authentication and authorization
+
+Send one `Authorization: Bearer <opaque-key>` header. The gateway verifies HMAC and authoritative identity state, derives tenant/account/scopes on the server, checks operation scope and tenant model policy, then applies local admission. Caller-supplied tenant identifiers or provider credentials are not accepted. Missing/invalid identity returns 401; verified identity without permission returns 403. Critical dependency failure returns 503. No provider dispatch for any such denial. See [credential management](../security/credential-management.md).
+
+## 14. Chat completion request
+
+Proposed non-streaming text-only subset. JSON object only; reject unknown fields and duplicate JSON keys. Strict types, no coercion of numeric/boolean values into strings or integers. Model names map to server-owned adapters. No caller-defined destination.
+
+```json
+{
+  "model": "sentinel-mock-v1",
+  "messages": [
+    {"role": "user", "content": "Hello"}
+  ],
+  "max_tokens": 64,
+  "stream": false
+}
+```
+
+| Field | Proposed requirement |
+|---|---|
+| model | Required nonempty allowlisted string; proposed mock name `sentinel-mock-v1` |
+| messages | Required nonempty ordered array; each item contains only role and nonempty text content |
+| messages[].role | system, user or assistant; at least one user message |
+| max_tokens | Required positive integer; bounded by configured output limit |
+| stream | Optional boolean, defaults false; true rejected |
+
+Proposed initial configurable ceilings: 64 KiB actual request body, 32 messages, 8,192 Unicode characters per message, 4,096 estimated input tokens, 512 output tokens, 30-second overall request deadline, 10-second adapter deadline, 64 KiB adapter response. These are engineering starting points requiring owner approval and tests, not measurements or A5 KPIs. Body size enforced before JSON parsing even without Content-Length; reject unsupported encodings and bound JSON nesting. Token counting must declare tokenizer/estimator and version; mock counts are synthetic, not provider billing evidence. Validate output bounds independently. Configure local rate and concurrency policy explicitly; no unlimited default or distributed guarantee. Paid adapters remain disabled until a defensible spending-control policy is approved.
+
+## 15. Successful response
+
+Illustrative mock response; exact generated values depend on the implemented deterministic fixture and tokenizer.
+
+```json
+{
+  "id": "chatcmpl-example",
+  "object": "chat.completion",
+  "created": 1796803200,
+  "model": "sentinel-mock-v1",
+  "choices": [
+    {
+      "index": 0,
+      "message": {"role": "assistant", "content": "Hello"},
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+}
+```
+
+HTTP 200 JSON; exactly one choice, finish_reason `stop` or `length`; created is Unix seconds, id server-generated; usage nonnegative integers with total equal to sum. Mock output and usage algorithm must be documented and reproducible for identical normalized input; IDs/timestamps need not be deterministic. No raw provider response forwarding. No implicit retries or idempotency guarantee; repeat calls are distinct requests. Never retry billable work automatically after ambiguous completion.
+
+## 16. Error contract
+
+Phase 1 inference errors use the proposed uniform envelope, including sanitized validation errors. Phase 0 error bodies remain historically documented above.
+
+```json
+{
+  "error": {
+    "message": "Authentication required or invalid credential.",
+    "type": "authentication_error",
+    "code": "invalid_api_key",
+    "param": null
+  }
+}
+```
+
+| HTTP | code | type | Condition |
+|---|---|---|---|
+| 400 | invalid_request | invalid_request_error | Malformed JSON, unsupported field/feature or invalid schema |
+| 401 | invalid_api_key | authentication_error | Missing, malformed, invalid, expired or revoked credential; inactive hierarchy |
+| 403 | forbidden | permission_error | Authenticated principal lacks scope or tenant permission |
+| 404 | not_found | invalid_request_error | Unknown route or inaccessible tenant-owned object if introduced |
+| 405 | method_not_allowed | invalid_request_error | Wrong HTTP method |
+| 413 | payload_too_large | invalid_request_error | Actual body size above bound |
+| 415 | unsupported_media_type | invalid_request_error | Unsupported content type or encoding |
+| 429 | admission_denied | rate_limit_error | Local rate/concurrency policy denied |
+| 500 | internal_error | server_error | Unexpected internal exception |
+| 502 | upstream_error | server_error | Invalid or failed upstream response |
+| 503 | dependency_unavailable | server_error | Critical auth/policy/admission dependency unavailable |
+| 504 | upstream_timeout | server_error | Adapter deadline exceeded |
+
+For the proposed inference profile, convert framework validation errors to 400 rather than leaking default validation input. `param` is null or a safe schema field identifier; never echo user data. 401 includes `WWW-Authenticate: Bearer`; 429 includes `Retry-After` in seconds only when a reliable bound is available. Preserve server-generated `X-Request-ID` and `X-Process-Time` for responses handled by application middleware; ingress-level rejections may differ. No credential or tenant enumeration through messages. Proposed precedence: ingress size/media checks, authentication, authorization, bounded semantic validation, admission, adapter. Unexpected failures fail closed; no upstream work for pre-dispatch rejection.
+
+## 17. Admission and dependency semantics
+
+Phase 1 local enforcement is not shared across independent workers/replicas. Secured profile uses one admission authority until shared controls are implemented. Atomically check/consume local capacity and acquire concurrency permit; define charging semantics and boundary algorithm against ADR-009 before coding. Release permits on completion, failure, cancellation and timeout, without releasing while underlying work continues. Explicitly bound queued work. PostgreSQL and critical verification/policy/admission failures deny dispatch. No Redis fallback or distributed token reservation is claimed. Do not equate request rate with inference tokens or real cost.
+
+## 18. Contract acceptance and compatibility
+
+- [ ] Reconcile paths, wire fields, model ID, scopes, limits and error codes against merged A3 ADRs; owner approves proposed details.
+- [ ] Generate and inspect actual OpenAPI for the implemented subset; test successful and error schemas.
+- [ ] Validate authentication, authorization, tenant isolation and local admission with ST-01–09 and CM tests.
+- [ ] Validate SSRF, log redaction, outages and adapter behavior with ST-10–15.
+- [ ] Confirm zero unauthorized mock invocations in denied cases and no sensitive data in errors/logs.
+- [ ] Verify legacy route isolation and explicitly document any breaking changes from the Phase 0 profile.
+
+These are future implementation acceptance criteria, not completed tests. A4 approves the design only. Keep the published Phase 0 tag immutable. Update this proposed contract and tests together as Phase 1 is implemented.
+
+See [threat model](../security/threat-model.md), [credential management](../security/credential-management.md), [architecture](../architecture/architecture.md) and [ADRs](../decisions/).
