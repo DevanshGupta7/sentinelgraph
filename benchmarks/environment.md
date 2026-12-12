@@ -81,7 +81,7 @@ The following versions were verified in the Windows host development environment
 
 | Software | Version |
 |---|---|
-| Python | 3.14.10 |
+| Python | 3.14.11 |
 | pip | 26.3 |
 | FastAPI | 0.162.0 |
 | Uvicorn | 0.54.0 |
@@ -246,7 +246,7 @@ SentinelGraph's benchmark environment runs the API and Locust in separate Linux 
 | Compose project | `sentinelgraph-benchmark` |
 | API service | `gateway` |
 | API image | `sentinelgraph:benchmark` |
-| API Python runtime | 3.14.10 |
+| API Python runtime | 3.14.11 |
 | API runtime UID/GID | 10001:10001 |
 | Load generator service | `locust` |
 | Locust version | 2.47.0 |
@@ -457,7 +457,7 @@ The following values describe the actual recorded environment of the accepted G4
 |---|---|
 | Benchmark source revision | `31c81dc3f8260114dc5ecf8419cecdee6be15e0e` |
 | Operating system | Windows 11, version 10.0.26300 |
-| Host Python | 3.14.7 |
+| Host Python | 3.14.11 |
 | Host psutil | 7.2.2 |
 | Logical CPU count | 28 |
 | System-reported physical memory | 16869548032 bytes |

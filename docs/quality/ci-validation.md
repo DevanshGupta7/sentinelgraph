@@ -17,7 +17,7 @@ The CI pipeline validates dependency installation, environment isolation, applic
 | Historical branch | `starting` |
 | CI provider | GitHub Actions |
 | Configured runner | Ubuntu 24.04 |
-| Configured Python | 3.14.10 |
+| Configured Python | 3.14.11 |
 | Workflow | SentinelGraph CI |
 | Validation job | Validate SentinelGraph |
 
