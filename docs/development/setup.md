@@ -12,7 +12,7 @@ Install the following tools before starting.
 
 | Tool | Purpose |
 |---|---|
-| Python 3.14 | Application runtime; Phase 0 CI reference version: 3.14.10 |
+| Python 3.14 | Application runtime; Phase 0 CI reference version: 3.14.11 |
 | Git | Version control |
 | Docker Desktop with Linux containers and Docker Compose | Containerized development and benchmarking |
 | PowerShell | Windows command-line environment |
