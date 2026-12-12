@@ -1,9 +1,17 @@
+# Base application dependencies
 -r requirements.txt
 
-pytest==9.2.0
-pytest-cov==7.1.0
+# Testing and HTTP client
 httpx2==2.18.1
+pytest==9.2.0
+
+# Test coverage
 coverage==7.18.0
+pytest-cov==7.1.0
+
+# Load testing and performance monitoring
 locust==2.48.0
 psutil==7.2.2
+
+# Code linting and formatting
 ruff==0.17.7
