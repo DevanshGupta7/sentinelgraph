@@ -13,6 +13,17 @@ services:
     environment:
       ENVIRONMENT: development
 
+      # Runtime role only. Use postgres:5432 as the database address.
+      DATABASE_URL: "${DATABASE_URL:?DATABASE_URL is required}"
+      DATABASE_POOL_SIZE: "${DATABASE_POOL_SIZE:-5}"
+      DATABASE_MAX_OVERFLOW: "${DATABASE_MAX_OVERFLOW:-0}"
+      DATABASE_POOL_TIMEOUT: "${DATABASE_POOL_TIMEOUT:-5}"
+      DATABASE_CONNECT_TIMEOUT: "${DATABASE_CONNECT_TIMEOUT:-5}"
+
+    networks:
+      - default
+      - database_network
+
     restart: unless-stopped
 
     healthcheck:
@@ -25,3 +36,47 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+  postgres:
+    image: postgres:18.7-bookworm
+
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
+      POSTGRES_USER: "${POSTGRES_USER:?POSTGRES_USER is required}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+
+      # The project's initialization script uses these to create both roles.
+      POSTGRES_MIGRATOR_USER: "${POSTGRES_MIGRATOR_USER:?Migrator username is required}"
+      POSTGRES_MIGRATOR_PASSWORD: "${POSTGRES_MIGRATOR_PASSWORD:?Migrator password is required}"
+      POSTGRES_RUNTIME_USER: "${POSTGRES_RUNTIME_USER:?Runtime username is required}"
+      POSTGRES_RUNTIME_PASSWORD: "${POSTGRES_RUNTIME_PASSWORD:?Runtime password is required}"
+
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+
+    networks:
+      - database_network
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready
+          -h 127.0.0.1
+          -U "$$POSTGRES_USER"
+          -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  postgres_data:
+
+networks:
+  database_network:
+    driver: bridge
+    internal: true
