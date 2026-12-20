@@ -1,19 +1,26 @@
 from fastapi import FastAPI
 
 from app.api.routes import expensive, health, search
-from app.core.config import settings
+from app.core.config import Settings, settings
 from app.core.logging import setup_logging
+from app.db.lifecycle import lifespan
 from app.middleware.request_logging import RequestLoggingMiddleware
 
 
-def create_app() -> FastAPI:
+def create_app(config: Settings | None = None) -> FastAPI:
+    if config is None:
+        config = settings
+
     setup_logging()
 
     app = FastAPI(
-        title=settings.APP_NAME,
-        description=settings.APP_DESCRIPTION,
-        version=settings.APP_VERSION,
+        title=config.APP_NAME,
+        description=config.APP_DESCRIPTION,
+        version=config.APP_VERSION,
+        lifespan=lifespan,
     )
+
+    app.state.config = config
 
     app.add_middleware(RequestLoggingMiddleware)
 
