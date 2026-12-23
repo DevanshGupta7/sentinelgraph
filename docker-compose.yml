@@ -8,7 +8,7 @@ services:
     container_name: sentinelgraph-api
 
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
 
     environment:
       ENVIRONMENT: development
@@ -23,6 +23,10 @@ services:
     networks:
       - default
       - database_network
+
+    depends_on:
+      postgres:
+        condition: service_healthy
 
     restart: unless-stopped
 
@@ -72,6 +76,41 @@ services:
       timeout: 3s
       retries: 10
       start_period: 30s
+
+    restart: unless-stopped
+
+  migrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: sentinelgraph:0.1.0
+
+    profiles:
+      - tools
+
+    environment:
+      MIGRATION_DATABASE_URL: "${MIGRATION_DATABASE_URL:?Migration database URL is required}"
+
+    volumes:
+      - ./alembic:/migrations/alembic
+      - ./alembic.ini:/migrations/alembic.ini:ro
+
+    networks:
+      - database_network
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    entrypoint:
+      - python
+      - -m
+      - alembic
+      - -c
+      - /migrations/alembic.ini
+
+    restart: "no"
 
 volumes:
   postgres_data:
