@@ -1,0 +1,12 @@
+FROM python:3.14.11-slim-trixie
+
+WORKDIR /workspace
+
+COPY requirements.txt requirements-dev.txt ./
+RUN python -m pip install --no-cache-dir -r requirements-dev.txt
+
+COPY app ./app
+COPY tests/integration/test_database_isolation.py ./tests/integration/test_database_isolation.py
+
+ENV PYTHONDONTWRITEBYTECODE=1
+CMD ["python", "-m", "pytest", "tests/integration/test_database_isolation.py", "-v", "-ra", "--cov=app", "--cov-branch", "--cov-report=term-missing", "--cov-fail-under=0"]
