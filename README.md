@@ -13,7 +13,7 @@
 
 An engineering-first platform designed to protect AI APIs, control inference expenditure, isolate tenant workloads, and turn security telemetry into actionable, evidence-backed investigations.
 
-> **Development status:** Phase 0 engineering foundation and controlled performance benchmark baseline are complete. The foundation has been integrated into `main` and published as [v0.1.0 — Engineering Foundation](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0). Phase 1 is currently in progress. Distributed security, multi-tenant inference, AI caching, threat detection and GraphRAG remain planned capabilities, not implemented features.
+> **Development status:** Phase 0 engineering foundation and controlled performance benchmark baseline are complete. The foundation has been integrated into `main` and published as [v0.1.0 — Engineering Foundation](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0). Phase 1 is in progress on `feature/tenant-persistence`. Section B introduces PostgreSQL-backed identity, policy and audit persistence, and database-level tenant isolation. Local verification of the corrected implementation is complete; CI confirmation, final maintainer approval and integration into `main` remain separate gates. API-key authentication, application authorization, distributed security, multi-tenant inference, AI caching, threat detection and GraphRAG remain planned capabilities.
 
 ## Contents
 
@@ -63,9 +63,29 @@ The objective is to build a single gateway and security intelligence platform wh
 - Locust workload scenarios, automated benchmark lifecycle management and host/container resource sampling.
 - Preserved historical experiments and a verified controlled performance baseline.
 
+### Implemented in Phase 1 — Section B (feature branch)
+
+- PostgreSQL 18.7 relational persistence with five business tables: tenants, service accounts, API keys, tenant policies and audit events.
+- Asynchronous SQLAlchemy and Psycopg 3 integration, bounded pooling, session/transaction lifecycle and version-controlled Alembic migrations.
+- Five distinct database roles for bootstrap administration, migrations, runtime, restricted authentication lookup and management.
+- Tenant ownership constraints, transaction-local tenant context and forced PostgreSQL row-level security (RLS) as defense in depth.
+- Fresh database verification, including correction of a bootstrap defect where authentication and management roles were missing.
+
+**Local verification (2026-12-24):** corrected implementation revision `54e3c62907af24ffeff4060dc1f9ba2b1b5c92a9`, migration head `d85604afac35`.
+
+| Check | Observed result |
+|---|---|
+| Application regression (including lifecycle and endpoint integration) | 104/104 tests passed, 1.02 s |
+| Measured application statement and branch coverage | 100.00% (235 statements, 16 branch destinations) |
+| Fresh PostgreSQL isolation suite | 23/23 passed, 0.83 s |
+| Fresh upgrade and schema drift | Both revisions applied; current=head; no new upgrade operations |
+| Ruff and dependency consistency | Passed |
+
+The test scopes are separate; B7 alone measures 21% app coverage because it targets the database boundary. The post-fix application run used a stricter local 100% threshold; the current approved default is 90%. No GitHub Actions result is inferred from these local logs. See [Section B verification](docs/verification/phase-1/section-b/verification.md) and [tenant isolation](docs/security/tenant-isolation.md).
+
 ### Planned functionality
 
-API-key authentication, distributed Redis rate limiting, tenant and token isolation, Kafka event delivery, semantic caching, ML anomaly detection, Neo4j graph intelligence, GraphRAG, production observability and deployment. These are roadmap items, not current API capabilities.
+API-key authentication and application-level authorization, distributed Redis rate limiting, token isolation, Kafka event delivery, semantic caching, ML anomaly detection, Neo4j graph intelligence, GraphRAG, production observability and deployment. These are roadmap items, not current API capabilities.
 
 ## Architecture
 
@@ -84,6 +104,22 @@ flowchart LR
     E --> R
     M -. request telemetry .-> L[Application logs]
 ```
+
+### Implemented Section B persistence boundary
+
+```mermaid
+flowchart LR
+    API["FastAPI"] --> SQL["Async SQLAlchemy / Psycopg 3"]
+    SQL -->|"sg_runtime / pooled sessions"| PG[("PostgreSQL")]
+    Boot["Bootstrap / sg_admin"] -->|"Roles and schema"| PG
+    Migrate["Alembic / sg_migrator"] -->|"Versioned migrations"| PG
+    PG --> RLS["Constraints and forced RLS"]
+    RLS --> Rows["Identity, policy and audit data"]
+    Auth["Future authentication"] -.->|"sg_auth / restricted lookup"| PG
+    Manager["Future management"] -.->|"sg_manager"| PG
+```
+
+The normal API receives only its runtime URL; migration and administrative privileges stay separate. The auth and management roles are provisioned, but their application workflows are not implemented. B7 validates real PostgreSQL behavior using synthetic trusted tenant context. See [Database Architecture](docs/architecture/database-architecture.md).
 
 ### Target architecture — planned
 
@@ -105,14 +141,15 @@ flowchart TD
     I --> X[Evidence-backed findings]
 ```
 
-The target diagram is conceptual; the gateway does not yet connect to the external services shown. See the [architecture overview](docs/architecture/architecture.md), [architecture diagram](docs/architecture/architecture-diagram.md) and [architecture decisions](docs/decisions/).
+The target diagram is conceptual; external distributed and AI services shown are not implemented. PostgreSQL persistence is described separately above. See the [architecture overview](docs/architecture/architecture.md), [architecture diagram](docs/architecture/architecture-diagram.md) and [architecture decisions](docs/decisions/).
 
 ## Technology stack
 
 | Layer | Implemented | Planned |
 |---|---|---|
 | API runtime | Python 3.14, FastAPI, Uvicorn, Pydantic | AI provider adapters |
-| Traffic and tenant protection | Simulated workloads and request telemetry | Redis, atomic rate limiting, quotas |
+| Durable persistence | PostgreSQL 18.7, SQLAlchemy 2.1.10, Psycopg 3.3.10, Alembic 1.20.1 | Usage/accounting and later retrieval state |
+| Traffic and tenant protection | Simulated workloads, request telemetry, DB constraints and forced tenant RLS | API-key auth, application authorization, Redis, atomic rate limiting, quotas |
 | Event processing | Application logs | Kafka and resilient consumers |
 | Intelligence | — | Semantic cache, ML detection, Neo4j, GraphRAG |
 | Engineering | Docker, Docker Compose, GitHub Actions | Production deployment and observability |
@@ -128,7 +165,7 @@ The target diagram is conceptual; the gateway does not yet connect to the extern
 
 See [development setup](docs/development/setup.md) for the repository's detailed setup requirements and [benchmark environment](benchmarks/environment.md) for the recorded test machine.
 
-### Run locally
+### Run locally — stable Phase 0 baseline
 
 ```powershell
 git clone https://github.com/DevanshGupta7/sentinelgraph.git
@@ -155,13 +192,30 @@ The `main` branch represents the stable, integrated project state. The copy comm
 - Interactive OpenAPI docs: http://127.0.0.1:8000/docs
 - ReDoc: http://127.0.0.1:8000/redoc
 
-### Run with Docker
+### Run with Docker — Section B feature branch
+
+For Section B use the existing `feature/tenant-persistence` branch, not a new branch from `main`. For a new private local setup, copy `.env.example` only if `.env` does not already exist:
 
 ```powershell
-docker compose -f docker-compose.yml up --build -d
-docker compose -f docker-compose.yml ps
-Invoke-RestMethod http://localhost:8000/health
+git switch feature/tenant-persistence
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
 ```
+
+Replace placeholders with five distinct development role passwords and matching URL-encoded password components in the private environment file. PostgreSQL URLs target `postgres:5432` inside the Compose network. Do not print or commit real values. Review [Database Operations](docs/development/database-operations.md) before upgrading any valuable existing database.
+
+```powershell
+docker compose config --quiet
+docker compose up -d --wait postgres
+docker compose run --rm migrator upgrade head
+docker compose run --rm migrator current
+docker compose run --rm migrator check
+docker compose up -d --build --wait api
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+
+Check each exit code before proceeding. The bootstrap runs on empty database storage only. PostgreSQL has no published host port; invoke online Alembic commands using the migrator container. The API health response is not a proof of DB authentication or tenant authorization.
 
 Stop the development environment when finished:
 
@@ -293,14 +347,13 @@ Run from the repository root with development dependencies installed:
 python -m pip check
 python -m ruff check .
 python -m ruff format --check .
-python -m pytest -v --strict-markers --strict-config
-python -m pytest --cov --cov-config=pyproject.toml --cov-report=term-missing --cov-report=xml --cov-report=html
+python -m pytest tests --ignore=tests/integration/test_database_isolation.py --cov=app --cov-branch --cov-report=term-missing --cov-report=xml --cov-report=html --cov-fail-under=100
 docker compose -f docker-compose.yml config --quiet
 docker compose -f compose.benchmark.yml config --quiet
 git diff --check
 ```
 
-Tests are separated into unit, integration and middleware suites. Coverage configuration lives in `pyproject.toml`, with a configured 90% threshold (subject to the checked-out configuration).
+Tests are separated into unit, integration and middleware suites. Run the B7 suite separately with a fresh isolated Compose project, dedicated synthetic credentials, applied migrations and no shared volumes, following [Database Operations](docs/development/database-operations.md). An exit code of zero with skipped B7 tests is not a pass. The configured coverage minimum is 90% in `pyproject.toml`; the command above reproduces the stricter Section B local 100% gate. The proposed CI update excludes B7 from the general coverage job and adds a separate fresh PostgreSQL isolation job; CI success requires actual runner evidence.
 
 The [CI workflow](.github/workflows/ci.yml) and [CI validation guide](docs/quality/ci-validation.md) describe automated quality checks.
 
@@ -328,9 +381,9 @@ The complete [KPI specification](docs/kpis.md) defines additional targets, denom
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Engineering foundation, CI, Docker and reproducible benchmarks | Completed — [v0.1.0](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0) |
-| 1 | Core gateway, API-key authentication and request admission | In progress |
+| 1 | Core gateway, durable tenant persistence, API-key authentication and local request admission | In progress — Section B locally verified; official acceptance pending |
 | 2 | Redis-backed distributed traffic protection | Planned |
-| 3 | Multi-tenancy and token quotas | Planned |
+| 3 | Distributed multi-tenant token quotas and usage control | Planned |
 | 4 | Kafka event pipeline and resilience | Planned |
 | 5 | Semantic caching and inference efficiency | Planned |
 | 6 | ML-powered threat detection | Planned |
@@ -343,7 +396,7 @@ Each phase should deliver working functionality, relevant tests, acceptance crit
 
 ## Repository structure
 
-Abbreviated repository structure following Phase 0 closure:
+Abbreviated repository structure including the Section B feature branch:
 
 ```text
 sentinelgraph/
@@ -351,11 +404,15 @@ sentinelgraph/
 ├── app/
 │   ├── api/routes/               # Health, search and blocking endpoints
 │   ├── core/                     # Configuration and logging
+│   ├── db/                       # Models, engine, lifecycle, tenant context
 │   ├── middleware/               # Request telemetry
 │   ├── models/                   # Request schemas
 │   ├── services/                 # Business logic package
 │   ├── utils/                    # Shared utilities package
 │   └── main.py                   # Application factory and entry point
+├── alembic/versions/             # Versioned schema and security migrations
+├── alembic.ini
+├── docker/postgres/init/         # Role and schema bootstrap
 ├── benchmarks/
 │   ├── baseline/                 # Controlled baseline and verification
 │   ├── environments/             # Environment inventories
@@ -371,6 +428,8 @@ sentinelgraph/
 │   ├── decisions/                # Architecture Decision Records
 │   ├── development/
 │   ├── quality/
+│   ├── security/
+│   ├── verification/phase-1/section-b/
 │   └── kpis.md
 ├── load_tests/
 │   ├── scenarios/
@@ -387,6 +446,8 @@ sentinelgraph/
 ├── .env.example
 ├── Dockerfile
 ├── docker-compose.yml
+├── docker-compose.b7.yml
+├── Dockerfile.b7
 ├── compose.benchmark.yml
 ├── pyproject.toml
 ├── pytest.ini
@@ -412,12 +473,13 @@ Package initializer files and other supporting implementation files are omitted 
 | Engineering standards | [Contribution guide](CONTRIBUTING.md) · [CI validation](docs/quality/ci-validation.md) |
 | Benchmarks | [Benchmark index](benchmarks/README.md) · [Performance report](benchmarks/reports/phase-0-performance-report.md) |
 | Business evaluation | [KPI specification](docs/kpis.md) |
-| Engineering acceptance | [Phase 0 acceptance record](docs/quality/phase-0-acceptance.md) |
+| Persistence and isolation | [Database architecture](docs/architecture/database-architecture.md) · [Database operations](docs/development/database-operations.md) · [Tenant isolation](docs/security/tenant-isolation.md) |
+| Engineering acceptance | [Phase 0 acceptance record](docs/quality/phase-0-acceptance.md) · [Section B verification](docs/verification/phase-1/section-b/verification.md) |
 | Published milestones | [GitHub Releases](https://github.com/DevanshGupta7/sentinelgraph/releases) |
 
 ## Security and limitations
 
-Phase 0 is a development foundation, not a production security boundary. Do not expose the simulated API publicly or use it to process confidential tenant data. Authentication, rate limiting, tenant isolation and production hardening are not yet implemented.
+SentinelGraph is a development foundation, not a production security boundary. Do not expose the simulated API publicly or process confidential tenant data. Section B verifies database-level tenant isolation in defined PostgreSQL cases; authenticated request-level enforcement, credential lifecycle, application authorization, rate limiting and production hardening remain future work. RLS is defense in depth, not a SQL-injection sandbox; privileged roles and arbitrary runtime SQL remain trust-boundary concerns.
 
 Keep secrets out of Git, review logs and curated evidence before sharing, and use synthetic benchmark payloads. The benchmark runs on a single local machine, with closed-loop load, simulated endpoints, approximate resource sampling and a summary-level evidence audit. Different gateway image IDs and execution-order effects are documented in the performance report. Response-body correctness is not evaluated by the current load scenarios.
 

@@ -9,6 +9,7 @@ Thank you for contributing to SentinelGraph — a distributed AI gateway and sec
   - [Release and Historical Reference Integrity](#release-and-historical-reference-integrity)
 - [Commit Message Conventions](#commit-message-conventions)
 - [Python Code Quality Standards](#python-code-quality-standards)
+- [Database Development](#database-development)
 - [Testing and Validation](#testing-and-validation)
   - [Coverage Policy](#coverage-policy)
 - [Continuous Integration](#continuous-integration)
@@ -69,7 +70,7 @@ The original Phase 0 development history is preserved through the `archive/phase
 
 ### Creating a Development Branch
 
-Create new development branches from the latest synchronized `main` as follows:
+For ongoing Section B verification and documentation, remain on the authorized `feature/tenant-persistence` branch. Do not merge solely because a section is locally verified; required CI, review and maintainer approval remain separate. For new authorized work, create new development branches from the latest synchronized `main` as follows:
 
 ```bash
 git switch main
@@ -282,6 +283,20 @@ python -m ruff format .
 
 Lint rules should not be disabled merely to make checks pass. When a suppression is necessary, prefer the narrowest applicable suppression and document the technical justification. Project-wide exclusions require a clear engineering reason.
 
+## Database Development
+
+PostgreSQL is the durable relational store. SQLAlchemy/Psycopg provide asynchronous database access, and Alembic is authoritative for schema/security evolution. Follow [Database Operations](docs/development/database-operations.md), [Database Architecture](docs/architecture/database-architecture.md) and [Tenant Isolation](docs/security/tenant-isolation.md).
+
+- Supply five distinct local database identities: `sg_admin` for bootstrap, `sg_migrator` for schema ownership/migrations, `sg_runtime` for ordinary application queries, `sg_auth` for restricted lookup, and `sg_manager` for controlled management.
+- Use the runtime URL only in the API. Never grant privileged role attributes to the runtime or migrations role as a workaround. Keep privileged credentials and connection/session boundaries separate.
+- Keep each session/transaction scoped to the operation. Set trusted tenant context transaction-locally; never derive it from an unverified client tenant ID. Explicitly test missing context and connection-pool reuse.
+- Provision the roles on a fresh database before applying migrations. Run online Alembic commands through the Compose migrator; the hostname `postgres` is internal. Never create a new migration solely to mask an introspection/search-path issue.
+- Review migration SQL, model metadata, indexes, foreign keys, RLS enabled/forced flags, grants and security-definer functions. Do not use ORM create_all, manual revision stamping or editing applied historical migrations to conceal drift.
+- For new database work, test upgrade from fresh isolated storage and the intended prior revision. Initialization scripts run only on empty storage; existing environments need reviewed administrative changes. Never delete valuable development data to repair initialization.
+- Re-run B7 for relevant bootstrap, roles, grants, RLS, migration, lifecycle or pool changes. Use a separate Compose project with its own non-external volume and network, synthetic test credentials, and no host publication of PostgreSQL.
+
+For a synchronized disposable database, inspect `current`, `heads`, apply reviewed migrations through `docker compose run --rm migrator upgrade head`, and run `docker compose run --rm migrator check`. Verify actual catalog controls separately: an Alembic drift check does not certify grants or RLS.
+
 ## Testing and Validation
 
 SentinelGraph uses pytest for automated unit, integration, and middleware testing. New functionality should include relevant positive, negative, and boundary-case tests.
@@ -294,7 +309,7 @@ Before committing Python code, run the following commands from the repository ro
 python -m pip check
 python -m ruff check .
 python -m ruff format --check .
-python -m pytest -q
+python -m pytest tests --ignore=tests/integration/test_database_isolation.py -q
 git diff --check
 ```
 
@@ -319,30 +334,30 @@ CI is designed to install declared dependencies into an isolated environment for
 SentinelGraph uses pytest-cov and Coverage.py to measure executable statements and branch destinations in application source code. Coverage settings are centralized in `pyproject.toml`.
 
 - Minimum combined application coverage: 90%.
-- Desired combined application coverage: 95% or higher.
+- Section B achieved 100% measured statement and branch coverage in the general regression suite; use 100% as the local target. Changing the repository-wide minimum requires explicit approval and corresponding tooling/CI changes.
 - All mandatory automated tests must pass.
 - Security-critical modules should aim for comprehensive statement and branch coverage, with meaningful tests for authentication, authorization, rate limiting, quotas, and tenant isolation as these capabilities are implemented.
 
-Run the normal test suite with `python -m pytest -q`. To measure coverage explicitly:
+Run the general regression suite excluding B7 explicitly. To reproduce the stricter Section B local gate:
 
 ```bash
-python -m pytest --cov --cov-config=pyproject.toml --cov-report=term-missing
+python -m pytest tests --ignore=tests/integration/test_database_isolation.py --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=100
 ```
 
 To generate all coverage reports:
 
 ```bash
-python -m pytest --cov --cov-config=pyproject.toml --cov-report=term-missing --cov-report=xml --cov-report=html
+python -m pytest tests --ignore=tests/integration/test_database_isolation.py --cov=app --cov-branch --cov-report=term-missing --cov-report=xml --cov-report=html --cov-fail-under=100
 ```
 
-Coverage percentages do not establish test correctness or security. Threshold changes and exclusions require documented engineering justification; do not lower the threshold merely to bypass a failure. Module-specific coverage targets are goals, not separately enforced gates.
+B7 executes independently in its dedicated Docker test runner; its targeted coverage (21% in the corrected fresh verification) must not be averaged with or compared as a failure of the general coverage gate. Require a real test run, no failures/errors/skips in mandatory B7 cases, and actual migration/role verification. The [Section B verification record](docs/verification/phase-1/section-b/verification.md) preserves observed tests and their separate scopes. Coverage percentages do not establish test correctness or security. Threshold changes and exclusions require documented engineering justification; do not lower the threshold merely to bypass a failure. Module-specific coverage targets are goals, not separately enforced gates.
 
 ### Validation Frequency
 
 | Checkpoint | Expected validation |
 |---|---|
 | Before code commits | Review changes, dependency compatibility, Ruff, pytest, staged diff |
-| Push | Automated clean installation, dependency checks, Ruff, smoke test, pytest, coverage |
+| Push | General clean-install regression/coverage plus independent fresh PostgreSQL isolation job after updated workflow is adopted |
 | Pull request | Passing CI, regression tests, compatibility, security and documentation review |
 | Phase completion | Clean-environment audit, applicable integration and failure tests, coverage, benchmark evidence, documentation review |
 | Scheduled checks (planned) | Dependency vulnerability scanning, extended integration tests, and performance regression testing |
@@ -369,10 +384,11 @@ The workflow is designed to run on branch pushes and pull requests and includes:
 4. Dependency compatibility verification using `pip check`.
 5. Ruff linting and formatting verification.
 6. Application initialization and in-process `/health` smoke test using FastAPI TestClient.
-7. Automated pytest execution with combined statement and branch coverage, enforcing the configured 90% minimum.
+7. General pytest regression excluding the dedicated B7 suite, with configured 90% minimum combined coverage (the 100% local Section B target is tested separately).
 8. JUnit XML, coverage XML and HTML report generation and artifact upload when available.
+9. A separate database-isolation job in the proposed updated workflow: fresh project-scoped PostgreSQL, generated disposable credentials, role checks, upgrade to head, clean drift, actual B7 execution with at least the 23 baseline cases and zero skips/failures/errors, then isolated cleanup. The hosted run must confirm this job actually works.
 
-CI must validate committed source code without silently modifying it. Required check failures must remain genuine workflow failures. The smoke test does not verify a live network server.
+Require both the existing general validation check and the separate database isolation check for integration where branch protection is configured. Verify the actual workflow run and SHA; a skipped B7 suite is not successful isolation validation. CI must validate committed source code without silently modifying it. Required check failures must remain genuine workflow failures. The smoke test does not verify a live network server.
 
 ### Workflow Validation
 
@@ -400,7 +416,7 @@ CI uploads available test and coverage reports, including reports from failed te
 
 ### Implementation Status
 
-The CI workflow includes automated quality checks, coverage enforcement and report uploads.
+The original CI workflow includes automated quality checks, coverage enforcement and report uploads. The revised workflow adds a separate database-isolation job; do not record it as passing before observing a run for the committed revision.
 
 All subsequent pull requests must satisfy the applicable CI checks and configured branch protection requirements before integration into `main`.
 
@@ -408,7 +424,7 @@ Historical Phase 0 engineering evidence is documented in the
 [CI validation record](docs/quality/ci-validation.md) and
 [Phase 0 acceptance record](docs/quality/phase-0-acceptance.md).
 
-Additional security, integration, container, benchmark, and release workflows will be introduced when justified by project requirements.
+Additional security scanning, extended integration, container, benchmark and release workflows remain future improvements.
 
 ## Pull Request Guidelines
 
@@ -429,7 +445,7 @@ Before merging, confirm that applicable tests pass, required CI checks succeed, 
 - Use `.env.example` only for safe placeholders and documented configuration names.
 - Review changes for accidental disclosure of sensitive information, including logs and test artifacts.
 - Apply least-privilege access and validate untrusted inputs.
-- Review authentication, authorization, and tenant isolation whenever relevant.
+- Review authentication, authorization, and tenant isolation whenever relevant. RLS is defense in depth, not a guarantee against compromised privileged roles or arbitrary SQL. Keep separate bootstrap, migration, runtime, authentication and management credentials. Do not expose PostgreSQL merely to make a host-side migration command work.
 - Do not disclose sensitive vulnerability details or credentials in public issues. Use an available private reporting channel where possible.
 - Rotate exposed credentials; removing a file from Git tracking does not erase it from repository history.
 
@@ -464,6 +480,7 @@ Update relevant documentation when changing public APIs, architecture, dependenc
 - [API contract](docs/api/api-contract.md) — endpoint behavior and request/response contracts.
 - [Architecture documentation](docs/architecture/architecture.md) — system design.
 - [Architecture decision records](docs/decisions/) — significant engineering decisions.
+- [Section B verification](docs/verification/phase-1/section-b/verification.md) — preserve raw success/failure/retest evidence, source SHA, environment, timestamps and actual results. Never rewrite approved historical acceptance records to hide failures.
 - [Benchmarks](benchmarks/) — reproducible performance evidence.
 
 Clearly distinguish implemented, in-development, and planned functionality. Do not present unverified capabilities or measurements as completed results.
