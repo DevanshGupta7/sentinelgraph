@@ -2,7 +2,7 @@
 
 This guide explains how to configure, run, test, and develop SentinelGraph locally. It is intended for developers setting up the project for the first time.
 
-**Reference milestone:** [v0.1.0 — Engineering Foundation](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0). Phase 0 is complete; Phase 1 development is in progress. Instructions describe the Phase 0 foundation unless stated otherwise. Check the configuration of the revision you are using.
+**Reference milestone:** [v0.1.0 — Engineering Foundation](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0). Phase 0 is complete; Phase 1 Section B introduces PostgreSQL persistence on the feature branch. General instructions retain the Phase 0 baseline; follow the Section B supplement and database runbook for the database-aware branch. Check the configuration of the revision you are using.
 
 ---
 
@@ -184,7 +184,7 @@ The application should now be accessible at `http://127.0.0.1:8000` (or `http://
 | `http://localhost:8000/redoc` | ReDoc documentation |
 | `http://localhost:8000/openapi.json` | OpenAPI specification |
 
-`--reload` is for local development, not controlled benchmarks. The Phase 0 application does not implement API-key authentication, tenant isolation or rate limiting. Do not expose it publicly or submit confidential tenant data. The health endpoint is not a distributed dependency-readiness check.
+`--reload` is for local development, not controlled benchmarks. The Phase 0 application does not implement API-key authentication or rate limiting. Section B adds database-level tenant isolation, not authenticated application enforcement. Do not expose it publicly or submit confidential tenant data. The health endpoint is not a distributed dependency-readiness check.
 
 ---
 
@@ -230,6 +230,8 @@ The search endpoint is simulated and performs no real retrieval or LLM inference
 ---
 
 ## 8. Run Automated Tests
+
+For the current Section B branch, use the explicitly scoped post-fix command in Section 15 and the separate isolated B7 procedure; examples below preserve the original application-only workflow.
 
 Execute the test suite:
 
@@ -281,7 +283,7 @@ docker compose -f docker-compose.yml config --quiet
 docker compose -f compose.benchmark.yml config --quiet
 ```
 
-Build and start the development application:
+Build and start the original Phase 0 development application. On the Section B branch, first follow Section 15 to configure the bootstrap roles and apply migrations; do not start the API as a substitute for migration verification.
 
 ```powershell
 docker compose -f docker-compose.yml up --build -d
@@ -481,3 +483,31 @@ For application-only installation use `requirements.txt`. Do not install undecla
 **Project:** SentinelGraph  
 **Guide status:** Phase 0 foundation setup; Phase 1 development in progress  
 **Reference API version:** 0.1.0
+
+## 15. Phase 1 Section B — database-aware setup
+
+For current Section B work, retain `feature/tenant-persistence` rather than creating a new branch from the Phase 0 release. Use Python 3.14.11 and Docker Desktop with Linux containers. Copy the current `.env.example` into a private local `.env`; use five distinct private passwords and keep them out of Git.
+
+The corrected bootstrap requires `POSTGRES_USER` / `POSTGRES_PASSWORD`, plus the `POSTGRES_MIGRATOR_*`, `POSTGRES_RUNTIME_*`, `POSTGRES_AUTH_*` and `POSTGRES_MANAGER_*` username/password inputs. `DATABASE_URL` is runtime-only, `MIGRATION_DATABASE_URL` is migrator-only, and `AUTH_DATABASE_URL` / `MANAGEMENT_DATABASE_URL` are restricted to their intended paths. All local Compose database URLs use host `postgres`, not the Windows host. See [Database Operations](database-operations.md) for the exact configuration and migration prerequisites.
+
+```powershell
+docker compose config --quiet
+docker compose up -d --wait postgres
+docker compose run --rm migrator upgrade head
+docker compose run --rm migrator current
+docker compose run --rm migrator check
+docker compose up -d --build --wait api
+```
+
+Check each native exit code. On valuable existing data, review and back up before upgrades. Initial bootstrap only runs for an empty data directory; do not delete volumes to apply role changes on existing systems.
+
+The local post-fix application verification command is:
+
+```powershell
+python -m pytest tests --ignore=tests/integration/test_database_isolation.py --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=100
+python -m ruff check .
+python -m ruff format --check .
+python -m pip check
+```
+
+Run B7 separately using the isolated procedure in [Database Operations](database-operations.md); never enable B7 against ordinary development data. 100% is the achieved and explicitly tested Section B coverage result, not a claim that the historical 90% approved Phase 1 threshold or current GitHub Actions configuration has changed. Final workflow/run evidence and formal approval remain pending. See [Section B verification](../verification/phase-1/section-b/verification.md).

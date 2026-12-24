@@ -15,7 +15,7 @@ The project aims to address problems commonly faced by organizations operating A
 
 SentinelGraph is being developed incrementally, beginning with a modular FastAPI application and evolving towards multi-tenant AI gateway controls, distributed rate limiting, machine-learning-based threat detection, graph intelligence, and GraphRAG-powered security analysis.
 
-**Current implementation status:** Phase 0 is completed and published as [v0.1.0 — Engineering Foundation](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0). The application provides basic API endpoints, request validation, request tracking, centralized logging configuration, and configurable application settings. Phase 1 is in progress; planned security and AI capabilities are not implemented by the Phase 0 foundation.
+**Current implementation status:** Phase 0 is completed and published as [v0.1.0 — Engineering Foundation](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0). The application provides basic API endpoints, request validation, request tracking, centralized logging configuration, and configurable application settings. Phase 1 Section B adds a PostgreSQL persistence and database isolation foundation. Fresh migration and B7 verification passed on the corrected feature-branch revision; final CI and owner acceptance remain open. Authentication, application authorization, inference and distributed controls remain future work.
 
 This document describes the implemented Phase 0 architecture. See the [Phase 0 acceptance record](../quality/phase-0-acceptance.md) for engineering closure and release evidence.
 
@@ -226,6 +226,9 @@ Sensitive configuration values should be supplied through environment variables 
 | Starlette | HTTP middleware foundation used by FastAPI |
 | Python logging | Application and request logging |
 | Docker | Application containerization |
+| PostgreSQL | Durable relational identity, policy and audit state (Section B) |
+| SQLAlchemy / Psycopg 3 | Asynchronous database access and pooling (Section B) |
+| Alembic | Version-controlled schema and security migrations (Section B) |
 
 ## 8. Current Limitations
 
@@ -236,14 +239,14 @@ Current limitations include:
 - No API key authentication.
 - No distributed rate limiting.
 - No Redis-backed request or quota management.
-- No implemented multi-tenant inference governance or tenant isolation.
+- No implemented multi-tenant inference governance or end-to-end application tenant authorization. Section B database-level isolation is verified within the B7 test scope.
 - No real LLM provider integration or semantic caching.
 - No machine-learning-based threat detection.
 - No graph-based relationship analysis.
 - No GraphRAG-based security investigation.
 - No production-grade threat classification.
 
-These capabilities are planned for subsequent development phases. The Phase 0 gateway is not a production security boundary and must not be exposed publicly or used to process confidential tenant data.
+The remaining capabilities are planned for subsequent development phases. The existing gateway is not a production security boundary and must not be exposed publicly or used to process confidential tenant data.
 
 ## 9. Planned Architectural Evolution
 
@@ -281,3 +284,13 @@ The project follows these architectural principles:
 **Document status:** Phase 0 architecture baseline; Phase 1 in progress  
 **Project:** SentinelGraph  
 **Architecture scope:** Implemented Phase 0 application foundation and planned capability areas
+
+## 11. Phase 1 Section B — persistence architecture (2026-12-24)
+
+PostgreSQL 18.7 is the observed relational store. SQLAlchemy 2.1.10, Psycopg 3.3.10 and Alembic 1.20.1 provide async access, pooled connections and versioned schema changes. The five business tables are tenants, service accounts, API keys, tenant policies and audit events. See [Database Architecture](database-architecture.md) for the ERD, constraints and transaction lifecycle.
+
+The API receives only the runtime URL. A transaction-local tenant context plus forced RLS filters tenant data under `sg_runtime`; application authentication must derive this context from a verified principal in subsequent tasks. `sg_auth` is the restricted pre-authentication lookup role, `sg_manager` the controlled cross-tenant management role, `sg_migrator` the schema owner and migration identity, and `sg_admin` the bootstrap/administrative identity. The bootstrap provisions all five identities (administrator initialized by PostgreSQL; four restricted login roles created by the bootstrap script). Normal requests must never use the privileged roles.
+
+The initial fresh deployment exposed missing auth and manager roles. The corrected bootstrap was committed at `54e3c62907af24ffeff4060dc1f9ba2b1b5c92a9`. On a new project-owned volume, the two existing migrations applied to head `d85604afac35`, drift check passed and all 23 B7 cases passed. The local post-fix suite passed 104/104 with 100% measured statement and branch coverage of `app`; independent CI confirmation and owner acceptance remain pending. These are database and regression test outcomes, not an end-to-end security, availability or business-impact claim.
+
+See [architecture diagram](architecture-diagram.md), [tenant isolation](../security/tenant-isolation.md), [database operations](../development/database-operations.md), and [Section B verification](../verification/phase-1/section-b/verification.md).

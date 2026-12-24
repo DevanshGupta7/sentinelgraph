@@ -1,0 +1,210 @@
+﻿SentinelGraph - Section B evidence
+Scope: Final non-integration regression, Ruff, environment and migration consistency
+Evidence type: current rerun, NOT reconstructed historical output
+Start time: 2026-12-24T17:25:32.3170983+05:30
+Branch: feature/tenant-persistence
+Source revision: 05ebc55e7d69cc74c021b601c634e92bf97536a5
+Working tree: dirty; see final record
+Review required: exit codes alone do not establish acceptance.
+
+Initial working-tree status:
+?? docs/architecture/database-architecture.md
+?? docs/decisions/ADR-006-postgresql-persistence.md
+?? docs/decisions/ADR-007-multi-tenant-isolation.md
+?? docs/development/database-operations.md
+?? docs/security/tenant-isolation.md
+?? docs/verification/phase-1/section-b/verification.md
+
+=== Python version ===
+Python 3.14.11
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Docker version ===
+Client: Docker Engine - Community
+ Version:           29.10.2
+ API version:       1.57
+ Go version:        go1.27.5
+ Git commit:        57d3ebd
+ Built:             Thu Dec 10 20:28:42 2026
+ OS/Arch:           windows/amd64
+ Context:           desktop-linux
+
+Server: Docker Desktop 4.103.0 (249122)
+ Engine:
+  Version:          29.10.2
+  API version:      1.57 (minimum version 1.40)
+  Go version:       go1.27.5
+  Git commit:       d47b472
+  Built:            Thu Dec 10 20:26:38 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.2
+  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Docker Compose version ===
+Docker Compose version v5.8.1
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Final pip check ===
+No broken requirements found.
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Final non-integration regression and branch coverage ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\sentinelgraph
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0, locust-2.48.0, cov-7.1.0
+collected 67 items
+
+tests\middleware\test_middleware.py ..............                       [ 20%]
+tests\unit\test_benchmark_runner.py .............                        [ 40%]
+tests\unit\test_database_dependencies.py ..                              [ 43%]
+tests\unit\test_database_engine.py ....                                  [ 49%]
+tests\unit\test_database_models.py ..........                            [ 64%]
+tests\unit\test_database_settings.py ...............                     [ 86%]
+tests\unit\test_logging.py .                                             [ 88%]
+tests\unit\test_models.py ....                                           [ 94%]
+tests\unit\test_tenant_context.py ....                                   [100%]
+
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.14.11-final-0 _______________
+
+Name                                Stmts   Miss Branch BrPart   Cover   Missing
+--------------------------------------------------------------------------------
+app\api\routes\expensive.py            13      5      0      0  61.54%   21-35
+app\api\routes\health.py                5      0      0      0 100.00%
+app\api\routes\search.py                9      2      0      0  77.78%   19-24
+app\core\config.py                     20      0      0      0 100.00%
+app\core\logging.py                    18      0      2      0 100.00%
+app\db\base.py                          6      0      0      0 100.00%
+app\db\dependencies.py                 10     10      2      0   0.00%   1-30
+app\db\engine.py                       19      0      4      0 100.00%
+app\db\lifecycle.py                    18      2      2      1  85.00%   17-18
+app\db\models.py                       52      0      0      0 100.00%
+app\db\tenant_context.py               16      0      4      0 100.00%
+app\main.py                            18      0      2      1  95.00%   11->14
+app\middleware\request_logging.py      24      0      0      0 100.00%
+app\models\requests.py                  7      0      0      0 100.00%
+--------------------------------------------------------------------------------
+TOTAL                                 235     19     16      2  90.84%
+
+9 empty files skipped.
+Required test coverage of 90% reached. Total coverage: 90.84%
+============================= 67 passed in 0.90s ==============================
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Ruff lint ===
+All checks passed!
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Ruff formatting ===
+83 files already formatted
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Final Alembic current ===
+ Container sentinelgraph-migrator-run-a3ba6a44837e Creating 
+ Container sentinelgraph-migrator-run-a3ba6a44837e Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+d85604afac35 (head)
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Final Alembic heads ===
+ Container sentinelgraph-migrator-run-103b5cd883f4 Creating 
+ Container sentinelgraph-migrator-run-103b5cd883f4 Created 
+d85604afac35 (head)
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Final Alembic drift check ===
+ Container sentinelgraph-migrator-run-22ab8ad2bf6b Creating 
+ Container sentinelgraph-migrator-run-22ab8ad2bf6b Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+Existing B7 evidence preserved (not rerun or validated): docs\verification\phase-1\section-b\evidence\B7-isolation-tests.txt
+Existing B7 file SHA256: B71D75857AA1952F4103885FDB976480C6564F7C0B46ECE9F6F94BD200E0AD8D
+Regression excludes tests/integration. Run integration separately per the operations guide. Confirm actual B7 cases executed, and compare tested revisions.
+
+=== Final source revision ===
+05ebc55e7d69cc74c021b601c634e92bf97536a5
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Final working-tree status ===
+?? docs/architecture/database-architecture.md
+?? docs/decisions/ADR-006-postgresql-persistence.md
+?? docs/decisions/ADR-007-multi-tenant-isolation.md
+?? docs/development/database-operations.md
+?? docs/security/tenant-isolation.md
+?? docs/verification/phase-1/section-b/verification.md
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+Collection command summary:
+
+File                           Check                                                      ExitCode Disposition     
+----                           -----                                                      -------- -----------     
+B1-dependency-validation.txt   Local Python                                                      0 EXIT 0 - REVIEW 
+B1-dependency-validation.txt   Local pip version                                                 0 EXIT 0 - REVIEW 
+B1-dependency-validation.txt   Local pip check                                                   0 EXIT 0 - REVIEW 
+B1-dependency-validation.txt   Local package and async engine checks                             0 EXIT 0 - REVIEW 
+B1-dependency-validation.txt   API container pip check                                           0 EXIT 0 - REVIEW 
+B1-dependency-validation.txt   API container package and async engine checks                     0 EXIT 0 - REVIEW 
+B1-dependency-validation.txt   Compose image inventory                                           0 EXIT 0 - REVIEW 
+B2-database-integration.txt    Compose validation (quiet)                                        0 EXIT 0 - REVIEW 
+B2-database-integration.txt    Compose services                                                  0 EXIT 0 - REVIEW 
+B2-database-integration.txt    Postgres and API service status                                   0 EXIT 0 - REVIEW 
+B2-database-integration.txt    Actual runtime network login and invalid-password attempt         0 EXIT 0 - REVIEW 
+B3-database-settings-tests.txt pytest -v -ra test_database_settings.py                           0 EXIT 0 - REVIEW 
+B4-engine-lifecycle-tests.txt  pytest -v -ra test_database_engine.py                             0 EXIT 0 - REVIEW 
+B4-engine-lifecycle-tests.txt  test_database_lifecycle.py                                          NOT RUN - REVIEW
+B5-migrations-schema.txt       Alembic current                                                   0 EXIT 0 - REVIEW 
+B5-migrations-schema.txt       Alembic heads                                                     0 EXIT 0 - REVIEW 
+B5-migrations-schema.txt       Alembic history                                                   0 EXIT 0 - REVIEW 
+B5-migrations-schema.txt       Alembic drift check                                               0 EXIT 0 - REVIEW 
+B5-migrations-schema.txt       Read-only schema, constraint, index and revision inventory        0 EXIT 0 - REVIEW 
+B5-migrations-schema.txt       pytest -v -ra test_database_models.py                             0 EXIT 0 - REVIEW 
+B6-rls-role-verification.txt   Read-only security catalog                                        0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Python version                                                    0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Docker version                                                    0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Docker Compose version                                            0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Final pip check                                                   0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Final non-integration regression and branch coverage              0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Ruff lint                                                         0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Ruff formatting                                                   0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Final Alembic current                                             0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Final Alembic heads                                               0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Final Alembic drift check                                         0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Final source revision                                             0 EXIT 0 - REVIEW 
+section-b-final-validation.txt Final working-tree status                                         0 EXIT 0 - REVIEW 
+
+
+
+End time: 2026-12-24T17:25:42.5866658+05:30
+Section B approval: NOT AUTOMATIC; review exit codes, actual test results, skips, catalog values, migration head, source identity and secret redaction.

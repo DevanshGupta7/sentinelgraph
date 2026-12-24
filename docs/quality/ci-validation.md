@@ -107,3 +107,21 @@ These entries distinguish the documented integration policy from an independentl
 The original validation plan requires positive and negative execution scenarios, report inspection and verification of applicable repository protection settings. Recover and attach the original evidence where available. Do not invent missing measurements or describe a new run as the original one.
 
 This record preserves the owner's confirmed release acceptance without asserting that every historical CI experiment has been independently substantiated. See the [Phase 0 acceptance record](phase-0-acceptance.md) for the closure decision and [published milestone](https://github.com/DevanshGupta7/sentinelgraph/releases/tag/v0.1.0) for the release reference.
+
+## 9. Phase 1 Section B — post-fix local validation (2026-12-24)
+
+The original Phase 0 CI record above is historical. The following results are **local evidence, not GitHub Actions runs**, recorded on `feature/tenant-persistence` at `54e3c62907af24ffeff4060dc1f9ba2b1b5c92a9`.
+
+| Check | Observed result |
+| --- | --- |
+| Application regression | 104/104, 1.02 s; includes lifecycle and endpoint integration, excludes B7 |
+| Statement/branch coverage of app | 235/235 statements, all 16 branches, 100.00%; explicit 100% local threshold passed |
+| Ruff | Lint passed; 83 files already formatted |
+| Dependency consistency and git diff check | Exit 0 |
+| Fresh migration | Both migrations applied from empty project-owned volume, head `d85604afac35`, no unexpected upgrades |
+| B7 | 23/23 passed, 0.83 s; targeted app coverage 21%, not a general quality gate |
+| GitHub Actions result and active workflow YAML | Not supplied in archive; pending verification |
+
+The approved Phase 1 minimum remains 90% combined coverage unless explicitly revised. The post-fix run demonstrated 100% with a stricter command; do not claim the workflow enforces 100% without inspecting its configuration. CI should run the applicable normal regression, lint, formatter and dependency checks, and separately provision isolated PostgreSQL, apply migrations and explicitly run B7 without skips if a database integration stage is required. Record actual workflow run URL, checked SHA, conclusion, jobs and test counts. Do not treat a skipped B7 test or green unit-only job as isolation evidence.
+
+Sources: [post-fix validation](../verification/phase-1/section-b/evidence/section-b-post-fix-validation.txt), [fresh retest](../verification/phase-1/section-b/evidence/B5-B7-fresh-validation-retest.txt), [Section B verification](../verification/phase-1/section-b/verification.md). Final CI and owner approval are pending; the feature branch must not be merged without authorization.

@@ -1,0 +1,61 @@
+﻿SentinelGraph - Section B evidence
+Scope: Dependency compatibility and package versions
+Evidence type: current rerun, NOT reconstructed historical output
+Start time: 2026-12-24T17:25:05.6990984+05:30
+Branch: feature/tenant-persistence
+Source revision: 05ebc55e7d69cc74c021b601c634e92bf97536a5
+Working tree: dirty; see final record
+Review required: exit codes alone do not establish acceptance.
+
+
+=== Local Python ===
+Python 3.14.11
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Local pip version ===
+pip 26.3.1 from D:\sentinelgraph\.venv\Lib\site-packages\pip (python 3.14)
+
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Local pip check ===
+No broken requirements found.
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Local package and async engine checks ===
+Python: 3.14.11
+SQLAlchemy: 2.1.10
+psycopg: 3.3.10
+psycopg-binary: 3.3.10
+alembic: 1.20.1
+greenlet: 3.5.6
+Psycopg pq implementation: binary
+Async engine initialized and disposed; no live connection attempted.
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== API container pip check ===
+No broken requirements found.
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== API container package and async engine checks ===
+Python: 3.14.11
+SQLAlchemy: 2.1.10
+psycopg: 3.3.10
+psycopg-binary: 3.3.10
+alembic: 1.20.1
+greenlet: 3.5.6
+Psycopg pq implementation: binary
+Async engine initialized and disposed; no live connection attempted.
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Compose image inventory ===
+CONTAINER                  REPOSITORY          TAG                 PLATFORM            IMAGE ID            SIZE                CREATED
+sentinelgraph-api          sentinelgraph       0.1.0               linux/amd64         7f3881194a7e        306MB               4 hours ago
+sentinelgraph-postgres-1   postgres            18.7-bookworm       linux/amd64         d010eedf02d9        650MB               5 days ago
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW

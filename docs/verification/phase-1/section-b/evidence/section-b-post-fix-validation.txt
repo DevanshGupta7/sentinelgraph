@@ -1,0 +1,89 @@
+﻿SentinelGraph - Section B post-fix validation
+Verification date: 2026-12-24T18:58:40.7432327+05:30
+Branch: feature/tenant-persistence
+Source revision: 54e3c62907af24ffeff4060dc1f9ba2b1b5c92a9
+Working-tree status:
+ M docs/development/database-dependencies.md
+ M docs/kpis.md
+?? docs/architecture/database-architecture.md
+?? docs/decisions/ADR-006-postgresql-persistence.md
+?? docs/decisions/ADR-007-multi-tenant-isolation.md
+?? docs/development/database-operations.md
+?? docs/security/tenant-isolation.md
+?? docs/verification/phase-1/section-b/evidence/B1-dependency-validation.txt
+?? docs/verification/phase-1/section-b/evidence/B2-database-integration.txt
+?? docs/verification/phase-1/section-b/evidence/B3-database-settings-tests.txt
+?? docs/verification/phase-1/section-b/evidence/B4-engine-lifecycle-tests.txt
+?? docs/verification/phase-1/section-b/evidence/B5-B7-fresh-validation-retest.txt
+?? docs/verification/phase-1/section-b/evidence/B5-B7-fresh-validation.txt
+?? docs/verification/phase-1/section-b/evidence/B5-migrations-schema.txt
+?? docs/verification/phase-1/section-b/evidence/B6-rls-role-verification.txt
+?? docs/verification/phase-1/section-b/evidence/section-b-coverage-validation.txt
+?? docs/verification/phase-1/section-b/evidence/section-b-final-validation.txt
+?? docs/verification/phase-1/section-b/verification.md
+
+=== python -m pytest tests --ignore=tests/integration/test_database_isolation.py --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=100 ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\sentinelgraph
+configfile: pytest.ini
+plugins: anyio-4.16.0, locust-2.48.0, cov-7.1.0
+collected 104 items
+
+tests\integration\test_database_lifecycle.py ...                         [  2%]
+tests\integration\test_expensive.py ..............                       [ 16%]
+tests\integration\test_health.py .......                                 [ 23%]
+tests\integration\test_search.py .............                           [ 35%]
+tests\middleware\test_middleware.py ..............                       [ 49%]
+tests\unit\test_benchmark_runner.py .............                        [ 61%]
+tests\unit\test_database_dependencies.py ..                              [ 63%]
+tests\unit\test_database_engine.py ....                                  [ 67%]
+tests\unit\test_database_models.py ..........                            [ 76%]
+tests\unit\test_database_settings.py ...............                     [ 91%]
+tests\unit\test_logging.py .                                             [ 92%]
+tests\unit\test_models.py ....                                           [ 96%]
+tests\unit\test_tenant_context.py ....                                   [100%]
+
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.14.11-final-0 _______________
+
+Name                                Stmts   Miss Branch BrPart    Cover   Missing
+---------------------------------------------------------------------------------
+app\api\routes\expensive.py            13      0      0      0  100.00%
+app\api\routes\health.py                5      0      0      0  100.00%
+app\api\routes\search.py                9      0      0      0  100.00%
+app\core\config.py                     20      0      0      0  100.00%
+app\core\logging.py                    18      0      2      0  100.00%
+app\db\base.py                          6      0      0      0  100.00%
+app\db\dependencies.py                 10      0      2      0  100.00%
+app\db\engine.py                       19      0      4      0  100.00%
+app\db\lifecycle.py                    18      0      2      0  100.00%
+app\db\models.py                       52      0      0      0  100.00%
+app\db\tenant_context.py               16      0      4      0  100.00%
+app\main.py                            18      0      2      0  100.00%
+app\middleware\request_logging.py      24      0      0      0  100.00%
+app\models\requests.py                  7      0      0      0  100.00%
+---------------------------------------------------------------------------------
+TOTAL                                 235      0     16      0  100.00%
+
+9 empty files skipped.
+Required test coverage of 100% reached. Total coverage: 100.00%
+============================= 104 passed in 1.02s =============================
+Native exit code: 0
+
+=== python -m ruff check . ===
+All checks passed!
+Native exit code: 0
+
+=== python -m ruff format --check . ===
+83 files already formatted
+Native exit code: 0
+
+=== python -m pip check ===
+No broken requirements found.
+Native exit code: 0
+
+=== git diff --check ===
+Native exit code: 0
+Final source revision: 54e3c62907af24ffeff4060dc1f9ba2b1b5c92a9
+Verification completed: 2026-12-24T18:58:46.6652302+05:30

@@ -113,3 +113,54 @@ These are implementation exit gates, not A5 documentation completion checkboxes.
 ### 6. Change control
 
 After approval, record the protocol version and approval in the A5 PR. Any change to a threshold, comparator, denominator, workload, aggregation, case scope or failure rule requires a new protocol revision with justification before the affected evaluation. Preserve earlier protocols/results and label noncomparable runs. Never lower a gate retrospectively to convert a failed result into a pass. If a mandatory gate fails, correct the implementation or obtain explicit prospective design revision and rerun under the new protocol.
+
+---
+
+## Phase 1 — Section B measurement status (2026-12-24)
+
+This addendum preserves the approved KPI thresholds, historical results and prospective A5 protocol. The initial collector identifies `feature/tenant-persistence`, source `05ebc55e7d69cc74c021b601c634e92bf97536a5` and head `d85604afac35`. Fresh retest and post-fix validation identify corrected source `54e3c62907af24ffeff4060dc1f9ba2b1b5c92a9`; results apply to the observed suites, not the complete gateway.
+
+### 1. Applicable Section B KPI evidence
+
+| Metric | Parent KPI | Measured evidence and scoped disposition |
+| --- | --- | --- |
+| Cross-tenant read exposure | P1-04 | 0 observed unauthorized successes in 5 passing parameterized cross-tenant read cases across five tables; database scope only |
+| Missing context | P1-04 | 5 read cases and 1 write denial passed; no unauthorized access in defined cases |
+| Unauthorized data mutation | P1-03, P1-04 | Other-tenant service account update, cross-tenant audit insert and missing-context write probes passed; no unauthorized persisted mutation in defined cases |
+| Tenant-aware credential ownership | P1-03, P1-04 | 1 mismatched ownership case passed; insertion rejected |
+| Pooled context leakage and rollback | P1-04 | 1 controlled pool reuse/rollback case passed; no stale tenant context, no rolled-back audit row, zero checked-out connections at assertion |
+| Runtime privilege bypass | P1-03, P1-09 | Defined B7 DDL/role-switch and row_security bypass probes passed; B6 role flags and 9 effective privilege checks match expectations |
+| Own-tenant operation | P1-04 | Positive audit insertion/visibility case passed |
+| Schema and migration consistency | Supporting quality | Earlier current=head=version table; 10 model tests passed; corrected fresh upgrade to head and no unexpected upgrade operations |
+| Regression and application coverage | P1-12 | 104/104 post-fix tests passed, 100% app statement and branch coverage (235 statements, 16 branches, zero misses/partials); existing ≥90% minimum met; CI pending |
+| B7 targeted suite | Supporting security gate | 23/23 fresh retest passed in 0.83 s, no failures/skips, exit 0; source, timestamps and migration head recorded |
+
+Counts refer to test cases, not all attempts or possible attack paths. B7 runtime UPDATE denial demonstrates lack of UPDATE privileges rather than an independent update-authorized RLS test. P1-03/04/09 remain partial at Phase 1 level; database probes cannot establish application authorization or dependency failure behavior. Do not add overlapping focused and regression counts, or combine coverage percentages. No full Phase 1 KPI is declared achieved solely from these logs.
+
+### 2. Historical measurements retained
+
+The 2026-12-12 B1 record (revision `33c9074e66c6d1da76d1a67d06e942afda708323`) records 68/68 tests passing, 2.04 s, 100% measured coverage of the then-current scope (104 statements, two branches), and passing Ruff. An earlier B4 engine/session failure was reported; four engine tests passed in the collector; all three lifecycle tests passed in the subsequent 104-test regression. An earlier B5 drift failure and corrected result are preserved; current drift check is clean.
+
+### 3. Outstanding Phase 1 gates
+
+| Gate | Outstanding evaluation |
+| --- | --- |
+| P1-01/02 | Credential verification, lifecycle, rotation, expiration and revocation |
+| P1-03/04 | Application-layer scopes/tenant policies, HTTP-level authorization and remaining isolation cases |
+| P1-05 | Canary-based raw credential leak checks and actual storage/verification handling |
+| P1-06/07 | Local admission correctness, bounded concurrency and cleanup |
+| P1-08/09/10 | API contract, controlled adapter and critical dependency fault behavior |
+| P1-11 | Paired direct-vs-gateway controlled overhead at 100 users; median paired run-level P99 difference ≤ 20 ms |
+| P1-12 | Full applicable test suite, coverage ≥90%, required CI and reproducible evidence |
+
+Distributed admission, token accounting, semantic caching, cost reduction, threat detection and graph intelligence metrics remain independently evaluated later. Section B does not establish cost savings, throughput gains or production security assurance.
+
+### 4. Disposition and evidence
+
+**Section B: evidence reviewed; conditional, not unconditionally accepted.** Fresh upgrade, B7 provenance and lifecycle tests are now established; final CI, documentation commit and maintainer approval remain outstanding. Phase 1 approval is separate.
+
+Sources: [Section B verification](verification/phase-1/section-b/verification.md), [B6](verification/phase-1/section-b/evidence/B6-rls-role-verification.txt), [B7](verification/phase-1/section-b/evidence/B7-isolation-tests.txt), [final validation](verification/phase-1/section-b/evidence/section-b-final-validation.txt).
+
+The original 90% approved minimum is unchanged; 100% is the observed post-fix result and the explicit stricter local threshold used. A permanent change to acceptance criteria must be separately approved and reflected in actual CI configuration. The earlier 67/67 and 90.84% scope excluded all integration tests; the fresh B7-only 21% is not a failure and not a combined coverage measurement.
+
+Additional evidence: [fresh retest](verification/phase-1/section-b/evidence/B5-B7-fresh-validation-retest.txt) and [post-fix validation](verification/phase-1/section-b/evidence/section-b-post-fix-validation.txt).

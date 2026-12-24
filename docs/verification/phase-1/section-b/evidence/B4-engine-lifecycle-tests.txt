@@ -1,0 +1,29 @@
+﻿SentinelGraph - Section B evidence
+Scope: Async engine, session and lifecycle unit tests
+Evidence type: current rerun, NOT reconstructed historical output
+Start time: 2026-12-24T17:25:15.4886298+05:30
+Branch: feature/tenant-persistence
+Source revision: 05ebc55e7d69cc74c021b601c634e92bf97536a5
+Working tree: dirty; see final record
+Review required: exit codes alone do not establish acceptance.
+
+
+=== pytest -v -ra test_database_engine.py ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- D:\sentinelgraph\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\sentinelgraph
+configfile: pytest.ini
+plugins: anyio-4.16.0, locust-2.48.0, cov-7.1.0
+collecting ... collected 4 items
+
+tests/unit/test_database_engine.py::test_missing_database_url PASSED     [ 25%]
+tests/unit/test_database_engine.py::test_invalid_database_url PASSED     [ 50%]
+tests/unit/test_database_engine.py::test_unsupported_driver PASSED       [ 75%]
+tests/unit/test_database_engine.py::test_engine_and_session_factory PASSED [100%]
+
+============================== 4 passed in 0.11s ==============================
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+Not run: expected one non-integration test_database_lifecycle.py; found 0. Confirm path and run separately if appropriate.
+Run any additional live DB lifecycle tests in their intended isolated environment. B7 covers real pool reuse and rollback.
