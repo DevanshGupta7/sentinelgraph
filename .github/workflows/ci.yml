@@ -176,9 +176,10 @@ jobs:
       # Execute tests and enforce coverage policy
       # ====================================================
 
-      - name: Run automated tests with coverage
+      - name: Run application regression with coverage (B7 runs separately)
         run: |
-          python -m pytest \
+          python -m pytest tests \
+            --ignore=tests/integration/test_database_isolation.py \
             -v \
             --strict-markers \
             --strict-config \
@@ -227,3 +228,255 @@ jobs:
           path: artifacts/coverage/
           retention-days: 14
           if-no-files-found: warn
+
+  database-isolation:
+    name: Verify PostgreSQL tenant isolation
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    env:
+      SG_CI_PROJECT: sg-b7-${{ github.run_id }}-${{ github.run_attempt }}
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare disposable database credentials
+        run: |
+          set -euo pipefail
+          export SG_CI_ENV_FILE="$RUNNER_TEMP/${SG_CI_PROJECT}.env"
+
+          python3 - <<'PYTHON'
+          import os
+          import secrets
+
+          roles = {
+              "ADMIN": "sg_admin",
+              "MIGRATOR": "sg_migrator",
+              "RUNTIME": "sg_runtime",
+              "AUTH": "sg_auth",
+              "MANAGER": "sg_manager",
+          }
+          passwords = {role: secrets.token_hex(32) for role in roles}
+          if len(set(passwords.values())) != len(roles):
+              raise SystemExit("Disposable role passwords are not distinct")
+
+          for password in passwords.values():
+              print(f"::add-mask::{password}")
+
+          values = {
+              "POSTGRES_DB": "sentinelgraph",
+              "POSTGRES_USER": roles["ADMIN"],
+              "POSTGRES_PASSWORD": passwords["ADMIN"],
+              "DATABASE_POOL_SIZE": "1",
+              "DATABASE_MAX_OVERFLOW": "0",
+              "DATABASE_POOL_TIMEOUT": "5",
+              "DATABASE_CONNECT_TIMEOUT": "5",
+          }
+
+          for role in ("MIGRATOR", "RUNTIME", "AUTH", "MANAGER"):
+              values[f"POSTGRES_{role}_USER"] = roles[role]
+              values[f"POSTGRES_{role}_PASSWORD"] = passwords[role]
+
+          for variable, role in {
+              "DATABASE_URL": "RUNTIME",
+              "MIGRATION_DATABASE_URL": "MIGRATOR",
+              "AUTH_DATABASE_URL": "AUTH",
+              "MANAGEMENT_DATABASE_URL": "MANAGER",
+          }.items():
+              values[variable] = (
+                  f"postgresql+psycopg://{roles[role]}:{passwords[role]}"
+                  "@postgres:5432/sentinelgraph"
+              )
+
+          flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+          with os.fdopen(os.open(os.environ["SG_CI_ENV_FILE"], flags, 0o600), "w") as env_file:
+              for name, value in values.items():
+                  env_file.write(f"{name}={value}\n")
+          PYTHON
+
+          echo "SG_CI_ENV_FILE=$SG_CI_ENV_FILE" >> "$GITHUB_ENV"
+
+      - name: Verify isolated Compose configuration
+        run: |
+          set -euo pipefail
+
+          compose() {
+            docker compose -p "$SG_CI_PROJECT" --env-file "$SG_CI_ENV_FILE" \
+              -f docker-compose.yml -f docker-compose.b7.yml --profile tools "$@"
+          }
+
+          compose config --quiet
+          compose config --format json | python3 -c '
+          import json
+          import os
+          import sys
+          from urllib.parse import urlsplit
+
+          config = json.load(sys.stdin)
+          project = os.environ["SG_CI_PROJECT"]
+          postgres = config["services"]["postgres"]
+          volume = config["volumes"]["postgres_data"]
+          network = config["networks"]["database_network"]
+
+          assert config["name"] == project
+          assert volume["name"] == f"{project}_postgres_data"
+          assert not volume.get("external")
+          assert network["name"] == f"{project}_database_network"
+          assert network.get("internal") and not network.get("external")
+          assert not postgres.get("ports") and not postgres.get("container_name")
+          assert set(postgres["networks"]) == {"database_network"}
+          mounts = postgres["volumes"]
+          assert len(mounts) == 2
+          assert any(
+              m["type"] == "volume" and m["source"] == "postgres_data"
+              and m["target"] == "/var/lib/postgresql" for m in mounts
+          )
+          assert any(
+              m["type"] == "bind" and m["target"] == "/docker-entrypoint-initdb.d"
+              and m.get("read_only") for m in mounts
+          )
+          for service, variable, role in (
+              ("migrator", "MIGRATION_DATABASE_URL", "sg_migrator"),
+              ("b7-tests", "B7_RUNTIME_DATABASE_URL", "sg_runtime"),
+              ("b7-tests", "B7_MANAGER_DATABASE_URL", "sg_manager"),
+          ):
+              assert set(config["services"][service]["networks"]) == {"database_network"}
+              url = urlsplit(config["services"][service]["environment"][variable])
+              assert (
+                  url.hostname, url.port, url.path, url.username
+              ) == ("postgres", 5432, "/sentinelgraph", role)
+          assert config["services"]["b7-tests"]["environment"]["SG_RUN_B7"] == "1"
+          print("Isolated database configuration verified")
+          '
+
+          existing_volumes="$(docker volume ls --format '{{.Name}}')"
+          if grep -Fxq "${SG_CI_PROJECT}_postgres_data" <<< "$existing_volumes"; then
+            echo "Unexpected existing database volume" >&2
+            exit 1
+          fi
+
+          echo "SG_CI_ISOLATION_VERIFIED=1" >> "$GITHUB_ENV"
+
+      - name: Bootstrap fresh PostgreSQL and verify restricted roles
+        run: |
+          set -euo pipefail
+
+          compose() {
+            docker compose -p "$SG_CI_PROJECT" --env-file "$SG_CI_ENV_FILE" \
+              -f docker-compose.yml -f docker-compose.b7.yml --profile tools "$@"
+          }
+
+          compose up -d --wait postgres
+
+          roles_ok="$(compose exec -T postgres psql -U sg_admin -d sentinelgraph \
+            -X -v ON_ERROR_STOP=1 -Atc "
+              SELECT count(*) = 4
+                AND bool_and(rolcanlogin AND NOT rolsuper AND NOT rolcreaterole
+                  AND NOT rolcreatedb AND NOT rolreplication AND NOT rolbypassrls)
+              FROM pg_roles
+              WHERE rolname IN ('sg_migrator','sg_runtime','sg_auth','sg_manager');
+            ")"
+
+          if [[ "$roles_ok" != "t" ]]; then
+            echo "Bootstrap restricted role check failed" >&2
+            exit 1
+          fi
+
+          echo "All four restricted login roles verified"
+
+      - name: Apply fresh migrations and verify schema consistency
+        run: |
+          set -euo pipefail
+
+          compose() {
+            docker compose -p "$SG_CI_PROJECT" --env-file "$SG_CI_ENV_FILE" \
+              -f docker-compose.yml -f docker-compose.b7.yml --profile tools "$@"
+          }
+
+          compose build migrator
+          initial="$(compose run --rm --no-deps -T migrator current)"
+          if [[ -n "$initial" ]]; then
+            echo "Fresh database has an unexpected applied migration" >&2
+            exit 1
+          fi
+
+          compose run --rm --no-deps -T migrator upgrade head
+
+          current="$(compose run --rm --no-deps -T migrator current)"
+          heads="$(compose run --rm --no-deps -T migrator heads)"
+
+          if [[ -z "$current" || "$current" != "$heads" ]]; then
+            echo "Applied migration does not match Alembic head" >&2
+            exit 1
+          fi
+
+          printf 'Applied migration: %s\n' "$current"
+          compose run --rm --no-deps -T migrator check
+
+      - name: Execute mandatory B7 isolation tests with no skips
+        run: |
+          set -euo pipefail
+
+          docker compose -p "$SG_CI_PROJECT" --env-file "$SG_CI_ENV_FILE" \
+            -f docker-compose.yml -f docker-compose.b7.yml --profile tools \
+            run --rm --build -T b7-tests python - <<'PYTHON'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          import pytest
+
+          report = "/tmp/b7-results.xml"
+          result = pytest.main([
+              "tests/integration/test_database_isolation.py",
+              "-v", "-ra", "--strict-markers", "--strict-config",
+              "--cov=app", "--cov-branch", "--cov-report=term-missing",
+              "--cov-fail-under=0", f"--junitxml={report}",
+          ])
+
+          if result != 0:
+              sys.exit(int(result))
+
+          cases = list(ET.parse(report).getroot().iter("testcase"))
+          denied = [
+              case for case in cases
+              if any(case.find(tag) is not None for tag in ("skipped", "failure", "error"))
+          ]
+
+          if len(cases) < 23 or denied:
+              sys.exit(f"B7 gate failed: {len(cases)} cases, {len(denied)} non-passing")
+
+          print(f"B7 gate passed: {len(cases)} cases, zero failures, errors or skips")
+          PYTHON
+
+      - name: Remove only the disposable CI database project
+        if: ${{ always() }}
+        run: |
+          set -euo pipefail
+
+          expected="sg-b7-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          if [[ "$SG_CI_PROJECT" != "$expected" ]]; then
+            echo "Unexpected disposable project name; refusing cleanup" >&2
+            exit 1
+          fi
+
+          # Cleanup is deliberately limited to the job-created project.
+          file="$RUNNER_TEMP/${SG_CI_PROJECT}.env"
+
+          if [[ -f "$file" ]]; then
+            trap 'rm -f "$file"' EXIT
+            if [[ "${SG_CI_ISOLATION_VERIFIED:-}" == "1" ]]; then
+              docker compose -p "$SG_CI_PROJECT" --env-file "$file" \
+                -f docker-compose.yml -f docker-compose.b7.yml --profile tools \
+                down --volumes --remove-orphans
+            else
+              echo "Isolation preflight did not pass; no database startup attempted."
+            fi
+          fi
