@@ -1,0 +1,287 @@
+﻿SentinelGraph - Fresh database verification after bootstrap correction
+Verification date: 2026-12-24T18:54:04.7746840+05:30
+Project: sentinelgraph-b7-fresh-20261224185353
+Branch: feature/tenant-persistence
+Source revision: 54e3c62907af24ffeff4060dc1f9ba2b1b5c92a9
+New PostgreSQL volume: sentinelgraph-b7-fresh-20261224185353_postgres_data
+Existing volume absent: verified
+Working-tree status:
+ M docs/development/database-dependencies.md
+ M docs/kpis.md
+?? docs/architecture/database-architecture.md
+?? docs/decisions/ADR-006-postgresql-persistence.md
+?? docs/decisions/ADR-007-multi-tenant-isolation.md
+?? docs/development/database-operations.md
+?? docs/security/tenant-isolation.md
+?? docs/verification/phase-1/section-b/evidence/B1-dependency-validation.txt
+?? docs/verification/phase-1/section-b/evidence/B2-database-integration.txt
+?? docs/verification/phase-1/section-b/evidence/B3-database-settings-tests.txt
+?? docs/verification/phase-1/section-b/evidence/B4-engine-lifecycle-tests.txt
+?? docs/verification/phase-1/section-b/evidence/B5-B7-fresh-validation.txt
+?? docs/verification/phase-1/section-b/evidence/B5-migrations-schema.txt
+?? docs/verification/phase-1/section-b/evidence/B6-rls-role-verification.txt
+?? docs/verification/phase-1/section-b/evidence/section-b-coverage-validation.txt
+?? docs/verification/phase-1/section-b/evidence/section-b-final-validation.txt
+?? docs/verification/phase-1/section-b/verification.md
+
+=== docker compose up -d --wait postgres ===
+ Network sentinelgraph-b7-fresh-20261224185353_database_network Creating 
+ Volume sentinelgraph-b7-fresh-20261224185353_postgres_data Creating 
+ Volume sentinelgraph-b7-fresh-20261224185353_postgres_data Created 
+ Network sentinelgraph-b7-fresh-20261224185353_database_network Created 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Creating 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Created 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Starting 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Started 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Waiting 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Healthy 
+Native exit code: 0
+
+=== docker compose exec -T postgres psql -U sg_admin -d sentinelgraph -X -v ON_ERROR_STOP=1 -c SELECT rolname, rolcanlogin, rolsuper, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls FROM pg_roles WHERE rolname LIKE 'sg_%' ORDER BY rolname; ===
+   rolname   | rolcanlogin | rolsuper | rolcreaterole | rolcreatedb | rolreplication | rolbypassrls 
+-------------+-------------+----------+---------------+-------------+----------------+--------------
+ sg_admin    | t           | t        | t             | t           | t              | t
+ sg_auth     | t           | f        | f             | f           | f              | f
+ sg_manager  | t           | f        | f             | f           | f              | f
+ sg_migrator | t           | f        | f             | f           | f              | f
+ sg_runtime  | t           | f        | f             | f           | f              | f
+(5 rows)
+
+Native exit code: 0
+
+=== docker compose run --rm --build migrator current ===
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Running 
+ Image sentinelgraph:0.1.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 528B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.48kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+#3 ...
+
+#4 [auth] library/python:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+#3 DONE 1.7s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 555B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 2.88kB done
+#6 DONE 0.0s
+
+#7 [1/6] FROM docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+#7 resolve docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e 0.0s done
+#7 DONE 0.0s
+
+#8 [3/6] RUN groupadd --gid 10001 sentinelgraph     && useradd         --uid 10001         --gid 10001         --create-home         --shell /usr/sbin/nologin         sentinelgraph     && mkdir -p /var/log/sentinelgraph     && chown 10001:10001 /var/log/sentinelgraph
+#8 CACHED
+
+#9 [5/6] RUN python -m pip install -r requirements.txt     && python -m pip check
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [4/6] COPY requirements.txt .
+#11 CACHED
+
+#12 [6/6] COPY app/ ./app/
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:b0fe3c316f9086103784ba52c34ef529fac5bf77f01bac475d29d8d461c34cde 0.0s done
+#13 exporting config sha256:0659f16078b2b4ec88bc79659a5b7dfad2d04cc3bc5780ff44dc5d85cbe34e70 0.0s done
+#13 exporting attestation manifest sha256:8e3e6c2c132d060ea53a7f1dc8e457a4150a559015affb3ac288a56d03ec8561 0.0s done
+#13 exporting manifest list sha256:3e2d48b9db2cedd535f35c64ed904da795f813088a219f99c761bd5d204870a5 0.0s done
+#13 naming to docker.io/library/sentinelgraph:0.1.0 done
+#13 unpacking to docker.io/library/sentinelgraph:0.1.0 done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image sentinelgraph:0.1.0 Built 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Waiting 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Healthy 
+ Container sentinelgraph-b7-fresh-20261224185353-migrator-run-8cd9c50ff756 Creating 
+ Container sentinelgraph-b7-fresh-20261224185353-migrator-run-8cd9c50ff756 Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+Native exit code: 0
+
+=== docker compose run --rm migrator upgrade head ===
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Running 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Waiting 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Healthy 
+ Container sentinelgraph-b7-fresh-20261224185353-migrator-run-d7bd544b0948 Creating 
+ Container sentinelgraph-b7-fresh-20261224185353-migrator-run-d7bd544b0948 Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 47555dc3a6c7, create core multi-tenant identity schema
+INFO  [alembic.runtime.migration] Running upgrade 47555dc3a6c7 -> d85604afac35, enforce tenant row level security and restricted database access
+Native exit code: 0
+
+=== docker compose run --rm migrator current ===
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Running 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Waiting 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Healthy 
+ Container sentinelgraph-b7-fresh-20261224185353-migrator-run-200b951febd4 Creating 
+ Container sentinelgraph-b7-fresh-20261224185353-migrator-run-200b951febd4 Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+d85604afac35 (head)
+Native exit code: 0
+
+=== docker compose run --rm migrator heads ===
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Running 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Waiting 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Healthy 
+ Container sentinelgraph-b7-fresh-20261224185353-migrator-run-105e243681d1 Creating 
+ Container sentinelgraph-b7-fresh-20261224185353-migrator-run-105e243681d1 Created 
+d85604afac35 (head)
+Native exit code: 0
+
+=== docker compose run --rm migrator check ===
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Running 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Waiting 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Healthy 
+ Container sentinelgraph-b7-fresh-20261224185353-migrator-run-2eb80c5a09fb Creating 
+ Container sentinelgraph-b7-fresh-20261224185353-migrator-run-2eb80c5a09fb Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+Native exit code: 0
+
+=== docker compose run --rm --build b7-tests ===
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Running 
+ Image sentinelgraph-b7-fresh-20261224185353-b7-tests Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 558B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile.b7
+#2 transferring dockerfile: 1.28kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.14.11-slim-trixie
+#3 DONE 0.4s
+
+#4 [1/6] FROM docker.io/library/python:3.14.11-slim-trixie@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+#4 resolve docker.io/library/python:3.14.11-slim-trixie@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 19.02kB 0.0s done
+#5 DONE 0.0s
+
+#6 [2/6] WORKDIR /workspace
+#6 CACHED
+
+#7 [3/6] COPY requirements.txt requirements-dev.txt ./
+#7 CACHED
+
+#8 [4/6] RUN python -m pip install --no-cache-dir -r requirements-dev.txt
+#8 CACHED
+
+#9 [5/6] COPY app ./app
+#9 CACHED
+
+#10 [6/6] COPY tests/integration/test_database_isolation.py ./tests/integration/test_database_isolation.py
+#10 DONE 0.0s
+
+#11 exporting to image
+#11 exporting layers 0.1s done
+#11 exporting manifest sha256:c9d43e6f4d87d3e80d87f9d95ad6ec7a1e08424ca0cbdd84ff0a0bc10e4178dd 0.0s done
+#11 exporting config sha256:f361f793a9e855878bcdca45fe578506df313058a1ea4c0d43c2b2dbcef4b4ec 0.0s done
+#11 exporting attestation manifest sha256:303874e67c9358556418832d1aa990635d50b8faaec4d6c4dbcc3279bb56437e 0.0s done
+#11 exporting manifest list sha256:bc232653013f35d200a735718f14873f5ecc775957384c8898e04f81d73a1ff9 done
+#11 naming to docker.io/library/sentinelgraph-b7-fresh-20261224185353-b7-tests:latest done
+#11 unpacking to docker.io/library/sentinelgraph-b7-fresh-20261224185353-b7-tests:latest 0.0s done
+#11 DONE 0.2s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image sentinelgraph-b7-fresh-20261224185353-b7-tests Built 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Waiting 
+ Container sentinelgraph-b7-fresh-20261224185353-postgres-1 Healthy 
+ Container sentinelgraph-b7-fresh-20261224185353-b7-tests-run-0bdca64788f2 Creating 
+ Container sentinelgraph-b7-fresh-20261224185353-b7-tests-run-0bdca64788f2 Created 
+============================= test session starts ==============================
+platform linux -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace
+plugins: cov-7.1.0, anyio-4.16.0, locust-2.48.0
+collecting ... collected 23 items
+
+tests/integration/test_database_isolation.py::test_tenant_a_and_b_read_isolation[tenants-id] PASSED [  4%]
+tests/integration/test_database_isolation.py::test_tenant_a_and_b_read_isolation[service_accounts-tenant_id] PASSED [  8%]
+tests/integration/test_database_isolation.py::test_tenant_a_and_b_read_isolation[api_keys-tenant_id] PASSED [ 13%]
+tests/integration/test_database_isolation.py::test_tenant_a_and_b_read_isolation[tenant_policies-tenant_id] PASSED [ 17%]
+tests/integration/test_database_isolation.py::test_tenant_a_and_b_read_isolation[audit_events-tenant_id] PASSED [ 21%]
+tests/integration/test_database_isolation.py::test_missing_context_denies_reads[tenants-id] PASSED [ 26%]
+tests/integration/test_database_isolation.py::test_missing_context_denies_reads[service_accounts-tenant_id] PASSED [ 30%]
+tests/integration/test_database_isolation.py::test_missing_context_denies_reads[api_keys-tenant_id] PASSED [ 34%]
+tests/integration/test_database_isolation.py::test_missing_context_denies_reads[tenant_policies-tenant_id] PASSED [ 39%]
+tests/integration/test_database_isolation.py::test_missing_context_denies_reads[audit_events-tenant_id] PASSED [ 43%]
+tests/integration/test_database_isolation.py::test_runtime_cannot_update_other_tenant PASSED [ 47%]
+tests/integration/test_database_isolation.py::test_cross_tenant_audit_insert_rejected PASSED [ 52%]
+tests/integration/test_database_isolation.py::test_missing_context_denies_write PASSED [ 56%]
+tests/integration/test_database_isolation.py::test_own_tenant_audit_insert_succeeds PASSED [ 60%]
+tests/integration/test_database_isolation.py::test_mismatched_key_ownership_rejected PASSED [ 65%]
+tests/integration/test_database_isolation.py::test_pool_reuse_and_rollback_clear_context PASSED [ 69%]
+tests/integration/test_database_isolation.py::test_runtime_cannot_disable_or_bypass_rls[ALTER TABLE sentinelgraph.service_accounts DISABLE ROW LEVEL SECURITY] PASSED [ 73%]
+tests/integration/test_database_isolation.py::test_runtime_cannot_disable_or_bypass_rls[ALTER TABLE sentinelgraph.service_accounts NO FORCE ROW LEVEL SECURITY] PASSED [ 78%]
+tests/integration/test_database_isolation.py::test_runtime_cannot_disable_or_bypass_rls[SET ROLE sg_migrator] PASSED [ 82%]
+tests/integration/test_database_isolation.py::test_runtime_cannot_disable_or_bypass_rls[SET ROLE sg_admin] PASSED [ 86%]
+tests/integration/test_database_isolation.py::test_runtime_cannot_disable_or_bypass_rls[SET ROLE sg_manager] PASSED [ 91%]
+tests/integration/test_database_isolation.py::test_row_security_off_does_not_bypass_rls PASSED [ 95%]
+tests/integration/test_database_isolation.py::test_runtime_role_and_all_table_security_flags PASSED [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.11-final-0 _______________
+
+Name                                Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------------
+app/__init__.py                         0      0      0      0   100%
+app/api/__init__.py                     0      0      0      0   100%
+app/api/routes/__init__.py              0      0      0      0   100%
+app/api/routes/expensive.py            13     13      0      0     0%   1-35
+app/api/routes/health.py                5      5      0      0     0%   1-11
+app/api/routes/search.py                9      9      0      0     0%   1-24
+app/core/__init__.py                    0      0      0      0   100%
+app/core/config.py                     20      0      0      0   100%
+app/core/logging.py                    18     18      2      0     0%   1-36
+app/db/__init__.py                      0      0      0      0   100%
+app/db/base.py                          6      6      0      0     0%   1-16
+app/db/dependencies.py                 10     10      2      0     0%   1-30
+app/db/engine.py                       19      4      4      2    74%   23, 27-28, 31
+app/db/lifecycle.py                    18     18      2      0     0%   1-27
+app/db/models.py                       52     52      0      0     0%   1-340
+app/db/tenant_context.py               16      2      4      2    80%   17, 20
+app/main.py                            18     18      2      0     0%   1-34
+app/middleware/__init__.py              0      0      0      0   100%
+app/middleware/request_logging.py      24     24      0      0     0%   1-63
+app/models/__init__.py                  0      0      0      0   100%
+app/models/requests.py                  7      7      0      0     0%   1-13
+app/services/__init__.py                0      0      0      0   100%
+app/utils/__init__.py                   0      0      0      0   100%
+-------------------------------------------------------------------------------
+TOTAL                                 235    186     16      4    21%
+============================== 23 passed in 0.83s ==============================
+Native exit code: 0
+Final source revision: 54e3c62907af24ffeff4060dc1f9ba2b1b5c92a9
+Verification completed: 2026-12-24T18:54:27.0308762+05:30

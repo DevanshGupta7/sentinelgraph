@@ -1,12 +1,12 @@
 # SentinelGraph — Phase 1 Threat Model
 
-**Revision:** 1.0 draft · **Date:** 2026-12-09 · **Status:** Proposed security requirements; implementation and validation pending
+**Revision:** 1.1 Section B evidence update · **Original date:** 2026-12-09 · **Updated:** 2026-12-24 · **Status:** Database controls verified in defined tests; later application requirements remain prospective.
 
 ## 1. Scope and authority
 
-Architecture v1.0 and ADR-006–010 govern identity, credentials, authorization, admission and provider adapters. This document operationalizes the previously approved direction: PostgreSQL tenant/service-account/key hierarchy, opaque HMAC-verified credentials, tenant policy and scopes, RLS defense in depth, local admission and a deterministic mock adapter. Exact merged A3 ADR text was not available during drafting; reconcile this document and the companion specifications against those records before approval. New wire names, limits and operational choices are proposals, not previously approved decisions.
+Architecture v1.0 and the applicable architecture decisions govern identity, credentials, authorization, admission and provider adapters; ADR-006 and ADR-007 cover the implemented database foundation. This document operationalizes the previously approved direction: PostgreSQL tenant/service-account/key hierarchy, opaque HMAC-verified credentials, tenant policy and scopes, RLS defense in depth, local admission and a deterministic mock adapter. ADR-006 and ADR-007 document the persistence and isolation decisions. Later application-layer requirements require separate ADR/protocol reconciliation and approval. New wire names, limits and operational choices are proposals, not previously approved decisions.
 
-Phase 0 is an unauthenticated synthetic application, not a security boundary. Phase 1 targets a bounded, non-streaming inference gateway with local admission. Redis distributed controls, distributed token accounting, Kafka, semantic cache, ML and GraphRAG remain subsequent capabilities. No production readiness or security efficacy is claimed.
+Phase 0 is an unauthenticated synthetic application, not a security boundary. Section B introduces the database isolation foundation; authenticated request enforcement remains subsequent work. Phase 1 targets a bounded, non-streaming inference gateway with local admission. Redis distributed controls, distributed token accounting, Kafka, semantic cache, ML and GraphRAG remain subsequent capabilities. No production readiness or security efficacy is claimed.
 
 ## 2. Assets and actors
 
@@ -75,7 +75,7 @@ Qualitative likelihood (L/M/H) and impact (L/M/H) reflect design-stage judgment,
 
 1. No inference dispatch without verified active credential, service account and tenant, allowed scope, tenant policy and successful admission.
 2. Tenant identity comes from authoritative authentication, never a client-supplied tenant ID. Object lookup and mutation include tenant ownership; RLS supplements, never replaces, application authorization.
-3. Set tenant context inside the transaction; missing context denies tenant data. Bootstrap credential lookup uses a narrowly privileged path that returns only verification metadata. Verify RLS behavior with the actual runtime role, including connection reuse and rollback; table owners and superusers can bypass ordinary RLS.
+3. Set tenant context inside the transaction; missing context denies tenant data. Bootstrap credential lookup uses a narrowly privileged path that returns only verification metadata. Verify RLS behavior with the actual runtime role, including connection reuse and rollback; table owners ordinarily bypass RLS unless it is forced; superusers and BYPASSRLS roles bypass it. Migration and administration identities are trusted boundaries.
 4. Local rate/concurrency operations are atomic within their documented scope. Multi-worker or multi-replica tests must expose scope limitations; deployment must not imply a shared limit. Release profile uses a single admission authority until distributed enforcement exists.
 5. Release local permits on success, failure, timeout and cancellation; bound queued work. Do not release capacity while uncancelled underlying work still consumes it.
 6. Reject unsupported input and route/model combinations. Never accept caller provider URLs, credentials, arbitrary headers, redirects or tools. Mock adapter performs no network access. A future network adapter must enforce destination allowlists and deny private, loopback, link-local and metadata targets unless a specific trusted service is explicitly configured; validate resolved destinations and prevent DNS rebinding via connection/egress controls.
@@ -139,3 +139,18 @@ Bearer theft remains possible until revocation/expiry; requests authorized befor
 - [OWASP Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
 - [OWASP Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 - [Credential management](credential-management.md) · [API contract](../api/api-contract.md) · [Architecture](../architecture/architecture.md) · [ADRs](../decisions/)
+
+## 10. Section B database security evidence and residual risks
+
+| Threat | Implemented control / observed result | Limitation |
+| --- | --- | --- |
+| Cross-tenant exposure (TM-03) | Five scoped read cases and five missing-context read cases passed. Runtime cross-tenant writes denied. | Trusted application identity derivation and HTTP authorization remain pending. |
+| Pooled context leakage (TM-14) | B7 controlled single-connection reuse and rollback passed; no stale context or persisted rolled-back event in tested case. | Does not establish isolation under arbitrary SQL or every concurrency pattern. |
+| Privileged role escalation and RLS bypass | Four restricted roles have none of the five elevated flags; runtime role-switch, DDL and row_security bypass cases denied. | Admin, migration and authorized management are distinct trust boundaries. |
+| Cross-tenant credential ownership | Composite FK rejected mismatched account/tenant in B7. | Scope escalation and credential workflows remain untested. |
+| Sensitive verifier exposure | Earlier B6 catalog confirms restricted lookup EXECUTE and withheld digest SELECT for runtime/manager, along with forced RLS and nine expected privilege checks. | Full security-definer function body, all column grants and end-to-end auth not independently reviewed. |
+| Incomplete bootstrap | Initial fresh deployment lacked `sg_auth` and `sg_manager`; migration failed closed. Corrected provisioning verified all five roles and both migrations on fresh storage. | Existing initialized volumes need planned administrative role updates, not a destructive reset. |
+
+Fresh retest at `54e3c62907af24ffeff4060dc1f9ba2b1b5c92a9` passed 23/23 B7 probes (0.83 s); local post-fix suite passed 104/104 with 100% measured application coverage. These scoped database results contribute to ST-04 and ST-05 but do not close the complete application scenarios. RLS is not a SQL-injection sandbox: arbitrary runtime SQL can potentially change the custom tenant setting. Prevent arbitrary SQL, protect credentials, keep role pools separate and derive tenant IDs only from verified principals.
+
+See [Tenant Isolation](tenant-isolation.md) and [Section B verification](../verification/phase-1/section-b/verification.md). No production assurance, credential-canary, full application fail-closed or actual provider-cost result is claimed.

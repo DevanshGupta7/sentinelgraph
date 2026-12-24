@@ -1,0 +1,42 @@
+﻿SentinelGraph - Section B evidence
+Scope: Runtime settings and secret handling
+Evidence type: current rerun, NOT reconstructed historical output
+Start time: 2026-12-24T17:25:13.4571013+05:30
+Branch: feature/tenant-persistence
+Source revision: 05ebc55e7d69cc74c021b601c634e92bf97536a5
+Working tree: dirty; see final record
+Review required: exit codes alone do not establish acceptance.
+
+
+=== pytest -v -ra test_database_settings.py ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- D:\sentinelgraph\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\sentinelgraph
+configfile: pytest.ini
+plugins: anyio-4.16.0, locust-2.48.0, cov-7.1.0
+collecting ... collected 15 items
+
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_cache_and_import_in_isolated_process PASSED [  6%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_database_defaults PASSED [ 13%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_dotenv_loads_all_runtime_fields PASSED [ 20%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_environment_overrides_dotenv PASSED [ 26%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_existing_application_defaults PASSED [ 33%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_explicit_arguments_override_environment PASSED [ 40%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_inclusive_pool_bounds 
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_inclusive_pool_bounds PASSED [ 46%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_invalid_numeric_environment_values 
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_invalid_numeric_environment_values PASSED [ 53%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_load_runtime_settings_from_environment PASSED [ 60%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_optional_database_url_accepts_none PASSED [ 66%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_positive_timeout_boundaries PASSED [ 73%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_privileged_environment_fields_are_not_exposed 
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_privileged_environment_fields_are_not_exposed PASSED [ 80%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_unknown_dotenv_fields_are_ignored 
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_unknown_dotenv_fields_are_ignored PASSED [ 86%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_url_is_masked_in_common_representations PASSED [ 93%]
+tests/unit/test_database_settings.py::TestDatabaseSettings::test_validation_message_hides_raw_input PASSED [100%]
+
+=================== 15 passed, 36 subtests passed in 0.38s ====================
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW

@@ -1,0 +1,225 @@
+﻿SentinelGraph - Section B evidence
+Scope: Applied revision, model/schema drift and catalog
+Evidence type: current rerun, NOT reconstructed historical output
+Start time: 2026-12-24T17:25:16.9308583+05:30
+Branch: feature/tenant-persistence
+Source revision: 05ebc55e7d69cc74c021b601c634e92bf97536a5
+Working tree: dirty; see final record
+Review required: exit codes alone do not establish acceptance.
+
+
+=== Alembic current ===
+ Container sentinelgraph-migrator-run-02e8c608988e Creating 
+ Container sentinelgraph-migrator-run-02e8c608988e Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+d85604afac35 (head)
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Alembic heads ===
+ Container sentinelgraph-migrator-run-ec4190fae539 Creating 
+ Container sentinelgraph-migrator-run-ec4190fae539 Created 
+d85604afac35 (head)
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Alembic history ===
+ Container sentinelgraph-migrator-run-a50d4c9bd4e3 Creating 
+ Container sentinelgraph-migrator-run-a50d4c9bd4e3 Created 
+Rev: d85604afac35 (head)
+Parent: 47555dc3a6c7
+Path: /migrations/alembic/versions/d85604afac35_enforce_tenant_row_level_security_and_.py
+
+    enforce tenant row level security and restricted database access
+    
+    Revision ID: d85604afac35
+    Revises: 47555dc3a6c7
+    Create Date: 2026-12-24 06:31:03.475300
+
+Rev: 47555dc3a6c7
+Parent: <base>
+Path: /migrations/alembic/versions/47555dc3a6c7_create_core_multi_tenant_identity_schema.py
+
+    create core multi-tenant identity schema
+    
+    Revision ID: 47555dc3a6c7
+    Revises:
+    Create Date: 2026-12-23 17:55:04.766228
+
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Alembic drift check ===
+ Container sentinelgraph-migrator-run-c82e2d167734 Creating 
+ Container sentinelgraph-migrator-run-c82e2d167734 Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Read-only schema, constraint, index and revision inventory ===
+BEGIN
+ current_user | current_database 
+--------------+------------------
+ sg_admin     | sentinelgraph
+(1 row)
+
+ version_num  
+--------------
+ d85604afac35
+(1 row)
+
+    table_name    |       column_name       |        data_type         | is_nullable 
+------------------+-------------------------+--------------------------+-------------
+ alembic_version  | version_num             | character varying        | NO
+ api_keys         | id                      | uuid                     | NO
+ api_keys         | tenant_id               | uuid                     | NO
+ api_keys         | service_account_id      | uuid                     | NO
+ api_keys         | public_id               | character varying        | NO
+ api_keys         | secret_digest           | bytea                    | NO
+ api_keys         | pepper_version          | integer                  | NO
+ api_keys         | scopes                  | ARRAY                    | NO
+ api_keys         | created_at              | timestamp with time zone | NO
+ api_keys         | expires_at              | timestamp with time zone | NO
+ api_keys         | revoked_at              | timestamp with time zone | YES
+ audit_events     | id                      | uuid                     | NO
+ audit_events     | tenant_id               | uuid                     | NO
+ audit_events     | actor_id                | character varying        | NO
+ audit_events     | event_type              | character varying        | NO
+ audit_events     | created_at              | timestamp with time zone | NO
+ service_accounts | id                      | uuid                     | NO
+ service_accounts | tenant_id               | uuid                     | NO
+ service_accounts | name                    | character varying        | NO
+ service_accounts | status                  | character varying        | NO
+ service_accounts | scopes                  | ARRAY                    | NO
+ service_accounts | created_at              | timestamp with time zone | NO
+ tenant_policies  | tenant_id               | uuid                     | NO
+ tenant_policies  | requests_per_minute     | integer                  | NO
+ tenant_policies  | max_concurrent_requests | integer                  | NO
+ tenant_policies  | allowed_models          | ARRAY                    | NO
+ tenant_policies  | version                 | integer                  | NO
+ tenant_policies  | updated_at              | timestamp with time zone | NO
+ tenants          | id                      | uuid                     | NO
+ tenants          | name                    | character varying        | NO
+ tenants          | status                  | character varying        | NO
+ tenants          | created_at              | timestamp with time zone | NO
+(32 rows)
+
+           table_name           |                 constraint_name                  | contype |                                                       definition                                                        
+--------------------------------+--------------------------------------------------+---------+-------------------------------------------------------------------------------------------------------------------------
+ sentinelgraph.alembic_version  | alembic_version_pkc                              | p       | PRIMARY KEY (version_num)
+ sentinelgraph.alembic_version  | alembic_version_version_num_not_null             | n       | NOT NULL version_num
+ sentinelgraph.tenants          | ck_tenants_nonempty_name                         | c       | CHECK ((char_length(btrim((name)::text)) > 0))
+ sentinelgraph.tenants          | ck_tenants_valid_status                          | c       | CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'suspended'::character varying])::text[])))
+ sentinelgraph.tenants          | pk_tenants                                       | p       | PRIMARY KEY (id)
+ sentinelgraph.tenants          | tenants_created_at_not_null                      | n       | NOT NULL created_at
+ sentinelgraph.tenants          | tenants_id_not_null                              | n       | NOT NULL id
+ sentinelgraph.tenants          | tenants_name_not_null                            | n       | NOT NULL name
+ sentinelgraph.tenants          | tenants_status_not_null                          | n       | NOT NULL status
+ sentinelgraph.audit_events     | audit_events_actor_id_not_null                   | n       | NOT NULL actor_id
+ sentinelgraph.audit_events     | audit_events_created_at_not_null                 | n       | NOT NULL created_at
+ sentinelgraph.audit_events     | audit_events_event_type_not_null                 | n       | NOT NULL event_type
+ sentinelgraph.audit_events     | audit_events_id_not_null                         | n       | NOT NULL id
+ sentinelgraph.audit_events     | audit_events_tenant_id_not_null                  | n       | NOT NULL tenant_id
+ sentinelgraph.audit_events     | ck_audit_events_nonempty_actor_id                | c       | CHECK ((char_length(btrim((actor_id)::text)) > 0))
+ sentinelgraph.audit_events     | ck_audit_events_nonempty_event_type              | c       | CHECK ((char_length(btrim((event_type)::text)) > 0))
+ sentinelgraph.audit_events     | fk_audit_events_tenant_id_tenants                | f       | FOREIGN KEY (tenant_id) REFERENCES sentinelgraph.tenants(id) ON DELETE RESTRICT
+ sentinelgraph.audit_events     | pk_audit_events                                  | p       | PRIMARY KEY (id)
+ sentinelgraph.service_accounts | ck_service_accounts_no_null_scopes               | c       | CHECK ((array_position(scopes, NULL::character varying) IS NULL))
+ sentinelgraph.service_accounts | ck_service_accounts_nonempty_name                | c       | CHECK ((char_length(btrim((name)::text)) > 0))
+ sentinelgraph.service_accounts | ck_service_accounts_scope_count                  | c       | CHECK ((cardinality(scopes) <= 128))
+ sentinelgraph.service_accounts | ck_service_accounts_valid_status                 | c       | CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'disabled'::character varying])::text[])))
+ sentinelgraph.service_accounts | fk_service_accounts_tenant_id_tenants            | f       | FOREIGN KEY (tenant_id) REFERENCES sentinelgraph.tenants(id) ON DELETE RESTRICT
+ sentinelgraph.service_accounts | pk_service_accounts                              | p       | PRIMARY KEY (id)
+ sentinelgraph.service_accounts | service_accounts_created_at_not_null             | n       | NOT NULL created_at
+ sentinelgraph.service_accounts | service_accounts_id_not_null                     | n       | NOT NULL id
+ sentinelgraph.service_accounts | service_accounts_name_not_null                   | n       | NOT NULL name
+ sentinelgraph.service_accounts | service_accounts_scopes_not_null                 | n       | NOT NULL scopes
+ sentinelgraph.service_accounts | service_accounts_status_not_null                 | n       | NOT NULL status
+ sentinelgraph.service_accounts | service_accounts_tenant_id_not_null              | n       | NOT NULL tenant_id
+ sentinelgraph.service_accounts | uq_service_accounts_tenant_id_id                 | u       | UNIQUE (tenant_id, id)
+ sentinelgraph.tenant_policies  | ck_tenant_policies_allowed_model_count           | c       | CHECK ((cardinality(allowed_models) <= 128))
+ sentinelgraph.tenant_policies  | ck_tenant_policies_no_null_models                | c       | CHECK ((array_position(allowed_models, NULL::character varying) IS NULL))
+ sentinelgraph.tenant_policies  | ck_tenant_policies_positive_version              | c       | CHECK ((version > 0))
+ sentinelgraph.tenant_policies  | ck_tenant_policies_valid_concurrency_limit       | c       | CHECK (((max_concurrent_requests >= 1) AND (max_concurrent_requests <= 10000)))
+ sentinelgraph.tenant_policies  | ck_tenant_policies_valid_request_limit           | c       | CHECK (((requests_per_minute >= 1) AND (requests_per_minute <= 1000000)))
+ sentinelgraph.tenant_policies  | fk_tenant_policies_tenant_id_tenants             | f       | FOREIGN KEY (tenant_id) REFERENCES sentinelgraph.tenants(id) ON DELETE RESTRICT
+ sentinelgraph.tenant_policies  | pk_tenant_policies                               | p       | PRIMARY KEY (tenant_id)
+ sentinelgraph.tenant_policies  | tenant_policies_allowed_models_not_null          | n       | NOT NULL allowed_models
+ sentinelgraph.tenant_policies  | tenant_policies_max_concurrent_requests_not_null | n       | NOT NULL max_concurrent_requests
+ sentinelgraph.tenant_policies  | tenant_policies_requests_per_minute_not_null     | n       | NOT NULL requests_per_minute
+ sentinelgraph.tenant_policies  | tenant_policies_tenant_id_not_null               | n       | NOT NULL tenant_id
+ sentinelgraph.tenant_policies  | tenant_policies_updated_at_not_null              | n       | NOT NULL updated_at
+ sentinelgraph.tenant_policies  | tenant_policies_version_not_null                 | n       | NOT NULL version
+ sentinelgraph.api_keys         | api_keys_created_at_not_null                     | n       | NOT NULL created_at
+ sentinelgraph.api_keys         | api_keys_expires_at_not_null                     | n       | NOT NULL expires_at
+ sentinelgraph.api_keys         | api_keys_id_not_null                             | n       | NOT NULL id
+ sentinelgraph.api_keys         | api_keys_pepper_version_not_null                 | n       | NOT NULL pepper_version
+ sentinelgraph.api_keys         | api_keys_public_id_not_null                      | n       | NOT NULL public_id
+ sentinelgraph.api_keys         | api_keys_scopes_not_null                         | n       | NOT NULL scopes
+ sentinelgraph.api_keys         | api_keys_secret_digest_not_null                  | n       | NOT NULL secret_digest
+ sentinelgraph.api_keys         | api_keys_service_account_id_not_null             | n       | NOT NULL service_account_id
+ sentinelgraph.api_keys         | api_keys_tenant_id_not_null                      | n       | NOT NULL tenant_id
+ sentinelgraph.api_keys         | ck_api_keys_digest_length                        | c       | CHECK ((octet_length(secret_digest) = 32))
+ sentinelgraph.api_keys         | ck_api_keys_no_null_scopes                       | c       | CHECK ((array_position(scopes, NULL::character varying) IS NULL))
+ sentinelgraph.api_keys         | ck_api_keys_nonempty_public_id                   | c       | CHECK ((char_length(btrim((public_id)::text)) > 0))
+ sentinelgraph.api_keys         | ck_api_keys_positive_pepper_version              | c       | CHECK ((pepper_version > 0))
+ sentinelgraph.api_keys         | ck_api_keys_scope_count                          | c       | CHECK ((cardinality(scopes) <= 128))
+ sentinelgraph.api_keys         | ck_api_keys_valid_expiration                     | c       | CHECK ((expires_at > created_at))
+ sentinelgraph.api_keys         | ck_api_keys_valid_revocation                     | c       | CHECK (((revoked_at IS NULL) OR (revoked_at >= created_at)))
+ sentinelgraph.api_keys         | fk_api_keys_service_account_ownership            | f       | FOREIGN KEY (tenant_id, service_account_id) REFERENCES sentinelgraph.service_accounts(tenant_id, id) ON DELETE RESTRICT
+ sentinelgraph.api_keys         | fk_api_keys_tenant_id_tenants                    | f       | FOREIGN KEY (tenant_id) REFERENCES sentinelgraph.tenants(id) ON DELETE RESTRICT
+ sentinelgraph.api_keys         | pk_api_keys                                      | p       | PRIMARY KEY (id)
+ sentinelgraph.api_keys         | uq_api_keys_public_id                            | u       | UNIQUE (public_id)
+(64 rows)
+
+    tablename     |             indexname              |                                                       indexdef                                                        
+------------------+------------------------------------+-----------------------------------------------------------------------------------------------------------------------
+ alembic_version  | alembic_version_pkc                | CREATE UNIQUE INDEX alembic_version_pkc ON sentinelgraph.alembic_version USING btree (version_num)
+ api_keys         | ix_api_keys_tenant_service_account | CREATE INDEX ix_api_keys_tenant_service_account ON sentinelgraph.api_keys USING btree (tenant_id, service_account_id)
+ api_keys         | pk_api_keys                        | CREATE UNIQUE INDEX pk_api_keys ON sentinelgraph.api_keys USING btree (id)
+ api_keys         | uq_api_keys_public_id              | CREATE UNIQUE INDEX uq_api_keys_public_id ON sentinelgraph.api_keys USING btree (public_id)
+ audit_events     | ix_audit_events_tenant_created_at  | CREATE INDEX ix_audit_events_tenant_created_at ON sentinelgraph.audit_events USING btree (tenant_id, created_at)
+ audit_events     | pk_audit_events                    | CREATE UNIQUE INDEX pk_audit_events ON sentinelgraph.audit_events USING btree (id)
+ service_accounts | pk_service_accounts                | CREATE UNIQUE INDEX pk_service_accounts ON sentinelgraph.service_accounts USING btree (id)
+ service_accounts | uq_service_accounts_tenant_id_id   | CREATE UNIQUE INDEX uq_service_accounts_tenant_id_id ON sentinelgraph.service_accounts USING btree (tenant_id, id)
+ tenant_policies  | pk_tenant_policies                 | CREATE UNIQUE INDEX pk_tenant_policies ON sentinelgraph.tenant_policies USING btree (tenant_id)
+ tenants          | pk_tenants                         | CREATE UNIQUE INDEX pk_tenants ON sentinelgraph.tenants USING btree (id)
+(10 rows)
+
+ROLLBACK
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== pytest -v -ra test_database_models.py ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.11, pytest-9.2.0, pluggy-1.7.0 -- D:\sentinelgraph\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\sentinelgraph
+configfile: pytest.ini
+plugins: anyio-4.16.0, locust-2.48.0, cov-7.1.0
+collecting ... collected 10 items
+
+tests/unit/test_database_models.py::test_expected_database_tables PASSED [ 10%]
+tests/unit/test_database_models.py::test_tenant_primary_key PASSED       [ 20%]
+tests/unit/test_database_models.py::test_tenant_policy_primary_key PASSED [ 30%]
+tests/unit/test_database_models.py::test_api_key_public_identifier_is_unique PASSED [ 40%]
+tests/unit/test_database_models.py::test_api_key_does_not_store_raw_secret PASSED [ 50%]
+tests/unit/test_database_models.py::test_api_key_composite_foreign_key PASSED [ 60%]
+tests/unit/test_database_models.py::test_api_key_digest_length_constraint PASSED [ 70%]
+tests/unit/test_database_models.py::test_api_key_expiration_required PASSED [ 80%]
+tests/unit/test_database_models.py::test_audit_event_tenant_index PASSED [ 90%]
+tests/unit/test_database_models.py::test_models_compile_for_postgresql PASSED [100%]
+
+============================= 10 passed in 0.09s ==============================
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+Compare current with heads explicitly. Fresh upgrade and any downgrade validation must be collected separately in a confirmed disposable environment. This script does not apply migrations.

@@ -1,0 +1,34 @@
+﻿SentinelGraph - Section B evidence
+Scope: Compose status, actual network login and invalid password rejection
+Evidence type: current rerun, NOT reconstructed historical output
+Start time: 2026-12-24T17:25:11.9182895+05:30
+Branch: feature/tenant-persistence
+Source revision: 05ebc55e7d69cc74c021b601c634e92bf97536a5
+Working tree: dirty; see final record
+Review required: exit codes alone do not establish acceptance.
+
+
+=== Compose validation (quiet) ===
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Compose services ===
+postgres
+api
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Postgres and API service status ===
+NAME                       IMAGE                    COMMAND                  SERVICE    CREATED              STATUS                        PORTS
+sentinelgraph-api          sentinelgraph:0.1.0      "python -m uvicorn aΓÇª"   api        About a minute ago   Up About a minute (healthy)   127.0.0.1:8000->8000/tcp
+sentinelgraph-postgres-1   postgres:18.7-bookworm   "docker-entrypoint.sΓÇª"   postgres   6 hours ago          Up 6 hours (healthy)          5432/tcp
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+
+=== Actual runtime network login and invalid-password attempt ===
+Runtime identity: sg_runtime sg_runtime sentinelgraph
+Runtime elevated flags: False False False False False
+Server version: 180007
+Invalid password rejected by authentication.
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW

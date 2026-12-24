@@ -1,5 +1,6 @@
 # Normalize text files and enforce LF line endings
 * text=auto eol=lf
+*.sh text eol=lf
 
 # Windows-specific scripts
 *.bat text eol=crlf

@@ -69,3 +69,31 @@ subsequent SentinelGraph development.
 It does not represent future capabilities such as API key authentication, Redis-based rate limiting, machine-learning threat detection, Neo4j graph intelligence or GraphRAG.
 
 See the [system architecture](architecture.md) for implementation details and the [Phase 0 acceptance record](../quality/phase-0-acceptance.md) for closure evidence.
+
+## 3. Phase 1 Section B — database connections and trust boundaries
+
+Solid paths represent the implemented infrastructure or privileged operations. Dashed paths identify future application integrations; the Phase 0 endpoints do not imply authenticated tenant access.
+
+```mermaid
+flowchart TD
+    subgraph App["Application boundary"]
+        API["FastAPI application"]
+        ENG["Async SQLAlchemy session factory"]
+        POOL["Bounded connection pool"]
+        API --> ENG --> POOL
+    end
+    subgraph DB["Internal PostgreSQL network"]
+        PG["PostgreSQL 18.7"]
+        RLS["Grants, constraints and forced RLS"]
+        ROWS["Five tenant business tables"]
+        PG --> RLS --> ROWS
+    end
+    POOL -->|"Psycopg 3 / sg_runtime"| PG
+    BOOT["Bootstrap / sg_admin"] -->|"Create four restricted roles and schema"| PG
+    MIG["Alembic / sg_migrator"] -->|"Schema ownership and migrations"| PG
+    AUTH["Future credential verification"] -.->|"sg_auth / restricted lookup"| PG
+    MGMT["Future separately authorized management"] -.->|"sg_manager"| PG
+    TEST["B7 test runner"] -->|"Runtime and management roles"| ISO["Separate disposable PostgreSQL project"]
+```
+
+The API is bound to loopback for local development; PostgreSQL has no published host port and uses the internal Compose database network. B7 supplied synthetic trusted tenant UUIDs, not an authenticated HTTP principal. A separate project-owned volume and network isolate fresh verification from ordinary development data. The corrected bootstrap and fresh migration passed; see [database architecture](database-architecture.md), [tenant isolation](../security/tenant-isolation.md) and [Section B verification](../verification/phase-1/section-b/verification.md).

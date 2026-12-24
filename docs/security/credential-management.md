@@ -1,10 +1,10 @@
 # SentinelGraph — Credential Management
 
-**Revision:** 1.0 draft · **Date:** 2026-12-09 · **Status:** Proposed Phase 1 requirements; not implemented
+**Revision:** 1.1 Section B evidence update · **Original date:** 2026-12-09 · **Updated:** 2026-12-24 · **Status:** Database storage and role foundation implemented; application credential workflows prospective.
 
 ## 1. Decision boundary
 
-The approved architectural direction is scoped opaque API keys, HMAC-SHA256 verification and PostgreSQL-backed Tenant → Service account → API key identity, with scope/policy enforcement and RLS defense in depth. This specification adds proposed operational details requiring reconciliation against merged ADR-006–008 before approval. No public credential administration API is assumed.
+The approved architectural direction is scoped opaque API keys, HMAC-SHA256 verification and PostgreSQL-backed Tenant → Service account → API key identity, with scope/policy enforcement and RLS defense in depth. ADR-006 and ADR-007 document persistence and isolation. This specification adds proposed application operational details requiring further reconciliation and approval. No public credential administration API is assumed.
 
 ## 2. Credential representation
 
@@ -16,14 +16,14 @@ Transport: `Authorization: Bearer <opaque-key>` over TLS outside isolated local 
 
 | Field | Purpose |
 |---|---|
-| key_id | Unique public lookup identifier |
+| public_id | Unique public lookup identifier (separate from internal UUID primary key id) |
 | tenant_id, service_account_id | Authoritative ownership; enforce relationship consistency |
-| verifier_digest | 32-byte HMAC-SHA256 result, never raw credential |
-| verifier_key_version | Select runtime HMAC key |
+| secret_digest | 32-byte binary verification digest storage; HMAC computation/verification remains subsequent application work |
+| pepper_version | Select the versioned external HMAC pepper |
 | scopes | Explicit allowlist; no implicit wildcard |
 | created_at, expires_at | UTC lifecycle timestamps; proposed finite expiry required |
 | revoked_at | Terminal invalidation timestamp |
-| created_by, label | Nonsecret audit metadata; bounded/sanitized |
+| created_by, label | Proposed metadata only, not columns of the Section B api_keys table |
 
 Use relational constraints to prevent cross-tenant account/key references. Do not expose digest or secret-manager metadata in public responses. Keep HMAC keys outside PostgreSQL and source control, separate from provider credentials. Use a random 256-bit or stronger dedicated HMAC key. Proposed canonical message: ASCII `sentinelgraph-api-key-v1:` followed by the exact canonical full opaque credential. Use constant-time digest comparison; no ordinary string equality for secret verification. HMAC protects stored verifiers against direct reuse and limits offline validation after database-only compromise; it does not protect stolen bearer tokens or a compromised runtime holding the HMAC key.
 
@@ -87,3 +87,11 @@ These are future implementation gates, not completed A4 documentation checks.
 ## 9. References
 
 [Threat model](threat-model.md) · [API contract](../api/api-contract.md) · [Architecture decisions](../decisions/) · [OWASP Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) · [OWASP Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+
+## 10. Section B implemented storage and privilege boundary
+
+The physical schema is `sentinelgraph.api_keys` with internal UUID `id`, unique nonempty `public_id`, `tenant_id`, `service_account_id`, `secret_digest`, `pepper_version`, `scopes`, `created_at`, `expires_at`, and nullable `revoked_at`. The composite foreign key prevents cross-tenant account ownership mismatches. This schema supports later HMAC credential workflows; it does not yet generate, verify, deliver, rotate or revoke credentials through an authenticated application interface.
+
+The five database identities are provisioned by the corrected local bootstrap before Alembic applies grants and RLS. Observed B6 catalog evidence confirms that `sg_auth` has restricted execution of the migration-owned SECURITY DEFINER lookup, while the ordinary runtime and management roles lack digest SELECT and lookup EXECUTE. The authentication URL must not be injected into ordinary runtime processing; the future authentication path requires its own narrowly scoped service/connection boundary. `sg_manager` requires independent authorization. Raw API secrets and peppers must not be stored in PostgreSQL or logs.
+
+The initial fresh upgrade failed because authentication and management roles were absent. The corrected bootstrap provisions both before migration; fresh B7 retest passed 23/23 including composite ownership, runtime roles and isolation. This supports the database portions of CM-04/CM-08, but does not satisfy CM-02's constant-time verification, credential-canary testing, lifecycle, independent management authorization or complete auth-function abuse tests. See [Database Architecture](../architecture/database-architecture.md), [Tenant Isolation](tenant-isolation.md), and [Section B verification](../verification/phase-1/section-b/verification.md).

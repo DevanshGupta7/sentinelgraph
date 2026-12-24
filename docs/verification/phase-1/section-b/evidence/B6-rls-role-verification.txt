@@ -1,0 +1,216 @@
+﻿SentinelGraph - Section B evidence
+Scope: RLS, roles, grants and restricted lookup catalog
+Evidence type: current rerun, NOT reconstructed historical output
+Start time: 2026-12-24T17:25:27.9152775+05:30
+Branch: feature/tenant-persistence
+Source revision: 05ebc55e7d69cc74c021b601c634e92bf97536a5
+Working tree: dirty; see final record
+Review required: exit codes alone do not establish acceptance.
+
+
+=== Read-only security catalog ===
+BEGIN
+ current_user | session_user | current_database | current_schema 
+--------------+--------------+------------------+----------------
+ sg_admin     | sg_admin     | sentinelgraph    | public
+(1 row)
+
+   search_path   
+-----------------
+ "$user", public
+(1 row)
+
+   rolname   | rolsuper | rolcreatedb | rolcreaterole | rolbypassrls | rolreplication 
+-------------+----------+-------------+---------------+--------------+----------------
+ sg_admin    | t        | t           | t             | t            | t
+ sg_auth     | f        | f           | f             | f            | f
+ sg_manager  | f        | f           | f             | f            | f
+ sg_migrator | f        | f           | f             | f            | f
+ sg_runtime  | f        | f           | f             | f            | f
+(5 rows)
+
+ granted_role | member_role 
+--------------+-------------
+(0 rows)
+
+     relname      | relrowsecurity | relforcerowsecurity |    owner    
+------------------+----------------+---------------------+-------------
+ alembic_version  | f              | f                   | sg_migrator
+ api_keys         | t              | t                   | sg_migrator
+ audit_events     | t              | t                   | sg_migrator
+ service_accounts | t              | t                   | sg_migrator
+ tenant_policies  | t              | t                   | sg_migrator
+ tenants          | t              | t                   | sg_migrator
+(6 rows)
+
+    tablename     |          policyname          |     roles     |  cmd   |                                              qual                                              |                                           with_check                                           
+------------------+------------------------------+---------------+--------+------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------
+ api_keys         | controlled_management_access | {sg_manager}  | ALL    | true                                                                                           | true
+ api_keys         | migration_owner_read_access  | {sg_migrator} | SELECT | true                                                                                           | 
+ api_keys         | tenant_runtime_isolation     | {sg_runtime}  | ALL    | (tenant_id = (NULLIF(current_setting('sentinelgraph.tenant_id'::text, true), ''::text))::uuid) | (tenant_id = (NULLIF(current_setting('sentinelgraph.tenant_id'::text, true), ''::text))::uuid)
+ audit_events     | controlled_management_access | {sg_manager}  | ALL    | true                                                                                           | true
+ audit_events     | migration_owner_read_access  | {sg_migrator} | SELECT | true                                                                                           | 
+ audit_events     | tenant_runtime_isolation     | {sg_runtime}  | ALL    | (tenant_id = (NULLIF(current_setting('sentinelgraph.tenant_id'::text, true), ''::text))::uuid) | (tenant_id = (NULLIF(current_setting('sentinelgraph.tenant_id'::text, true), ''::text))::uuid)
+ service_accounts | controlled_management_access | {sg_manager}  | ALL    | true                                                                                           | true
+ service_accounts | migration_owner_read_access  | {sg_migrator} | SELECT | true                                                                                           | 
+ service_accounts | tenant_runtime_isolation     | {sg_runtime}  | ALL    | (tenant_id = (NULLIF(current_setting('sentinelgraph.tenant_id'::text, true), ''::text))::uuid) | (tenant_id = (NULLIF(current_setting('sentinelgraph.tenant_id'::text, true), ''::text))::uuid)
+ tenant_policies  | controlled_management_access | {sg_manager}  | ALL    | true                                                                                           | true
+ tenant_policies  | migration_owner_read_access  | {sg_migrator} | SELECT | true                                                                                           | 
+ tenant_policies  | tenant_runtime_isolation     | {sg_runtime}  | ALL    | (tenant_id = (NULLIF(current_setting('sentinelgraph.tenant_id'::text, true), ''::text))::uuid) | (tenant_id = (NULLIF(current_setting('sentinelgraph.tenant_id'::text, true), ''::text))::uuid)
+ tenants          | controlled_management_access | {sg_manager}  | ALL    | true                                                                                           | true
+ tenants          | migration_owner_read_access  | {sg_migrator} | SELECT | true                                                                                           | 
+ tenants          | tenant_runtime_isolation     | {sg_runtime}  | ALL    | (id = (NULLIF(current_setting('sentinelgraph.tenant_id'::text, true), ''::text))::uuid)        | (id = (NULLIF(current_setting('sentinelgraph.tenant_id'::text, true), ''::text))::uuid)
+(15 rows)
+
+   grantee   |    table_name    | privilege_type 
+-------------+------------------+----------------
+ sg_manager  | api_keys         | INSERT
+ sg_manager  | audit_events     | INSERT
+ sg_manager  | audit_events     | SELECT
+ sg_manager  | service_accounts | INSERT
+ sg_manager  | service_accounts | SELECT
+ sg_manager  | tenant_policies  | INSERT
+ sg_manager  | tenant_policies  | SELECT
+ sg_manager  | tenants          | INSERT
+ sg_manager  | tenants          | SELECT
+ sg_migrator | alembic_version  | DELETE
+ sg_migrator | alembic_version  | INSERT
+ sg_migrator | alembic_version  | REFERENCES
+ sg_migrator | alembic_version  | SELECT
+ sg_migrator | alembic_version  | TRIGGER
+ sg_migrator | alembic_version  | TRUNCATE
+ sg_migrator | alembic_version  | UPDATE
+ sg_migrator | api_keys         | DELETE
+ sg_migrator | api_keys         | INSERT
+ sg_migrator | api_keys         | REFERENCES
+ sg_migrator | api_keys         | SELECT
+ sg_migrator | api_keys         | TRIGGER
+ sg_migrator | api_keys         | TRUNCATE
+ sg_migrator | api_keys         | UPDATE
+ sg_migrator | audit_events     | DELETE
+ sg_migrator | audit_events     | INSERT
+ sg_migrator | audit_events     | REFERENCES
+ sg_migrator | audit_events     | SELECT
+ sg_migrator | audit_events     | TRIGGER
+ sg_migrator | audit_events     | TRUNCATE
+ sg_migrator | audit_events     | UPDATE
+ sg_migrator | service_accounts | DELETE
+ sg_migrator | service_accounts | INSERT
+ sg_migrator | service_accounts | REFERENCES
+ sg_migrator | service_accounts | SELECT
+ sg_migrator | service_accounts | TRIGGER
+ sg_migrator | service_accounts | TRUNCATE
+ sg_migrator | service_accounts | UPDATE
+ sg_migrator | tenant_policies  | DELETE
+ sg_migrator | tenant_policies  | INSERT
+ sg_migrator | tenant_policies  | REFERENCES
+ sg_migrator | tenant_policies  | SELECT
+ sg_migrator | tenant_policies  | TRIGGER
+ sg_migrator | tenant_policies  | TRUNCATE
+ sg_migrator | tenant_policies  | UPDATE
+ sg_migrator | tenants          | DELETE
+ sg_migrator | tenants          | INSERT
+ sg_migrator | tenants          | REFERENCES
+ sg_migrator | tenants          | SELECT
+ sg_migrator | tenants          | TRIGGER
+ sg_migrator | tenants          | TRUNCATE
+ sg_migrator | tenants          | UPDATE
+ sg_runtime  | audit_events     | INSERT
+ sg_runtime  | audit_events     | SELECT
+ sg_runtime  | service_accounts | SELECT
+ sg_runtime  | tenant_policies  | SELECT
+ sg_runtime  | tenants          | SELECT
+(56 rows)
+
+   grantee   | table_name |    column_name     | privilege_type 
+-------------+------------+--------------------+----------------
+ sg_manager  | api_keys   | created_at         | INSERT
+ sg_manager  | api_keys   | created_at         | SELECT
+ sg_manager  | api_keys   | expires_at         | INSERT
+ sg_manager  | api_keys   | expires_at         | SELECT
+ sg_manager  | api_keys   | id                 | INSERT
+ sg_manager  | api_keys   | id                 | SELECT
+ sg_manager  | api_keys   | pepper_version     | INSERT
+ sg_manager  | api_keys   | pepper_version     | SELECT
+ sg_manager  | api_keys   | public_id          | INSERT
+ sg_manager  | api_keys   | public_id          | SELECT
+ sg_manager  | api_keys   | revoked_at         | INSERT
+ sg_manager  | api_keys   | revoked_at         | SELECT
+ sg_manager  | api_keys   | revoked_at         | UPDATE
+ sg_manager  | api_keys   | scopes             | INSERT
+ sg_manager  | api_keys   | scopes             | SELECT
+ sg_manager  | api_keys   | secret_digest      | INSERT
+ sg_manager  | api_keys   | service_account_id | INSERT
+ sg_manager  | api_keys   | service_account_id | SELECT
+ sg_manager  | api_keys   | tenant_id          | INSERT
+ sg_manager  | api_keys   | tenant_id          | SELECT
+ sg_migrator | api_keys   | created_at         | INSERT
+ sg_migrator | api_keys   | created_at         | REFERENCES
+ sg_migrator | api_keys   | created_at         | SELECT
+ sg_migrator | api_keys   | created_at         | UPDATE
+ sg_migrator | api_keys   | expires_at         | INSERT
+ sg_migrator | api_keys   | expires_at         | REFERENCES
+ sg_migrator | api_keys   | expires_at         | SELECT
+ sg_migrator | api_keys   | expires_at         | UPDATE
+ sg_migrator | api_keys   | id                 | INSERT
+ sg_migrator | api_keys   | id                 | REFERENCES
+ sg_migrator | api_keys   | id                 | SELECT
+ sg_migrator | api_keys   | id                 | UPDATE
+ sg_migrator | api_keys   | pepper_version     | INSERT
+ sg_migrator | api_keys   | pepper_version     | REFERENCES
+ sg_migrator | api_keys   | pepper_version     | SELECT
+ sg_migrator | api_keys   | pepper_version     | UPDATE
+ sg_migrator | api_keys   | public_id          | INSERT
+ sg_migrator | api_keys   | public_id          | REFERENCES
+ sg_migrator | api_keys   | public_id          | SELECT
+ sg_migrator | api_keys   | public_id          | UPDATE
+ sg_migrator | api_keys   | revoked_at         | INSERT
+ sg_migrator | api_keys   | revoked_at         | REFERENCES
+ sg_migrator | api_keys   | revoked_at         | SELECT
+ sg_migrator | api_keys   | revoked_at         | UPDATE
+ sg_migrator | api_keys   | scopes             | INSERT
+ sg_migrator | api_keys   | scopes             | REFERENCES
+ sg_migrator | api_keys   | scopes             | SELECT
+ sg_migrator | api_keys   | scopes             | UPDATE
+ sg_migrator | api_keys   | secret_digest      | INSERT
+ sg_migrator | api_keys   | secret_digest      | REFERENCES
+ sg_migrator | api_keys   | secret_digest      | SELECT
+ sg_migrator | api_keys   | secret_digest      | UPDATE
+ sg_migrator | api_keys   | service_account_id | INSERT
+ sg_migrator | api_keys   | service_account_id | REFERENCES
+ sg_migrator | api_keys   | service_account_id | SELECT
+ sg_migrator | api_keys   | service_account_id | UPDATE
+ sg_migrator | api_keys   | tenant_id          | INSERT
+ sg_migrator | api_keys   | tenant_id          | REFERENCES
+ sg_migrator | api_keys   | tenant_id          | SELECT
+ sg_migrator | api_keys   | tenant_id          | UPDATE
+ sg_runtime  | api_keys   | created_at         | SELECT
+ sg_runtime  | api_keys   | expires_at         | SELECT
+ sg_runtime  | api_keys   | id                 | SELECT
+ sg_runtime  | api_keys   | public_id          | SELECT
+ sg_runtime  | api_keys   | revoked_at         | SELECT
+ sg_runtime  | api_keys   | scopes             | SELECT
+ sg_runtime  | api_keys   | service_account_id | SELECT
+ sg_runtime  | api_keys   | tenant_id          | SELECT
+(68 rows)
+
+    proname     | prosecdef |              proconfig              |    owner    |                      proacl                       
+----------------+-----------+-------------------------------------+-------------+---------------------------------------------------
+ lookup_api_key | t         | {"search_path=pg_catalog, pg_temp"} | sg_migrator | {sg_migrator=X/sg_migrator,sg_auth=X/sg_migrator}
+(1 row)
+
+ runtime_digest_select_expected_false | manager_digest_select_expected_false | runtime_account_update_expected_false | runtime_audit_update_expected_false | runtime_audit_delete_expected_false | runtime_audit_truncate_expected_false 
+--------------------------------------+--------------------------------------+---------------------------------------+-------------------------------------+-------------------------------------+---------------------------------------
+ f                                    | f                                    | f                                     | f                                   | f                                   | f
+(1 row)
+
+ auth_lookup_expected_true | runtime_lookup_expected_false | manager_lookup_expected_false 
+---------------------------+-------------------------------+-------------------------------
+ t                         | f                             | f
+(1 row)
+
+ROLLBACK
+Native exit code: 0
+Command disposition: EXIT 0 - REVIEW
+SQL exit 0 means catalog retrieval succeeded, not that expected values matched. Review every row and compare to the final B6 migration. B7 runtime denial probes remain separate.
+If local psql administrator login fails, diagnose privately; do not broaden grants or change database authentication for this collector.

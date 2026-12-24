@@ -1,0 +1,17 @@
+services:
+  b7-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.b7
+    profiles:
+      - tools
+    environment:
+      SG_RUN_B7: "1"
+      B7_RUNTIME_DATABASE_URL: "${DATABASE_URL:?B7 runtime database URL is required}"
+      B7_MANAGER_DATABASE_URL: "${MANAGEMENT_DATABASE_URL:?B7 management database URL is required}"
+    networks:
+      - database_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
