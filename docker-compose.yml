@@ -54,6 +54,8 @@ services:
       POSTGRES_MIGRATOR_PASSWORD: "${POSTGRES_MIGRATOR_PASSWORD:?Migrator password is required}"
       POSTGRES_RUNTIME_USER: "${POSTGRES_RUNTIME_USER:?Runtime username is required}"
       POSTGRES_RUNTIME_PASSWORD: "${POSTGRES_RUNTIME_PASSWORD:?Runtime password is required}"
+      POSTGRES_AUTH_PASSWORD: "${POSTGRES_AUTH_PASSWORD:?Authentication role password is required}"
+      POSTGRES_MANAGER_PASSWORD: "${POSTGRES_MANAGER_PASSWORD:?Management role password is required}"
 
       POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
 
